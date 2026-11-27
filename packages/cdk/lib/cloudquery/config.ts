@@ -73,7 +73,11 @@ interface GitHubCloudqueryTableConfig extends CloudqueryTableConfig {
 	includeArchivedRepos?: boolean;
 }
 
+
 type GitHubDiscoveryScope =
+	/**
+	 * A github job can be passed either an enterprise, or an org, never both.
+	 */
 	| { orgs: [string]; enterprises?: never }
 	| { enterprises: [string]; orgs?: never };
 
@@ -236,7 +240,6 @@ export function githubEnterpriseSourceConfig(
 	tableConfig: GitHubCloudqueryTableConfig,
 	syncMode?: SyncMode,
 ): CloudQuerySourceConfig {
-	// Omit `orgs` for enterprise syncs, as org repo discovery fails with an enterprise-only installation.
 	return buildGithubSourceConfig(
 		tableConfig,
 		{ enterprises: ['guardian'] },

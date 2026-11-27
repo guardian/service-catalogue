@@ -433,6 +433,12 @@ export function addCloudqueryEcsCluster(
 		cpu: 2048,
 	};
 
+	/**
+	 * This secret is a JSON with keys: "private-key", "app-id", "org-installation-id", "enterprise-installation-id"
+	 * 
+	 * It represents a single service catalogue app ("private-key" and "app-id" pair) that is installed 
+	 * in the org ("org-installation-id") and in the enterprise ("enterprise-installation-id")
+	 */
 	const cloudqueryGithubCredentials = new SecretsManager(
 		scope,
 		'github-credentials',
@@ -456,7 +462,6 @@ export function addCloudqueryEcsCluster(
 		),
 	};
 
-	// The same app is installed on the org and the enterprise, each with its own installation ID.
 	const githubEnterpriseSecrets: Record<string, Secret> = {
 		GITHUB_PRIVATE_KEY: Secret.fromSecretsManager(
 			cloudqueryGithubCredentials,
@@ -557,7 +562,6 @@ export function addCloudqueryEcsCluster(
 					org: gitHubOrgName,
 					tables: [
 						'github_copilot_organization_usage_metrics',
-						// Join these two on (org, user_id, day) for team-level metrics
 						'github_copilot_organization_user_teams',
 						'github_copilot_organization_user_usage_metrics',
 					],
