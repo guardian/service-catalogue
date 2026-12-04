@@ -87,4 +87,23 @@ To rotate it:
 5. Update the value in [AWS Secrets Manager](https://eu-west-1.console.aws.amazon.com/secretsmanager/secret?name=%2FPROD%2Fdeploy%2Fservice-catalogue%2Fcloudquery-api-key&region=eu-west-1)
 6. The following day, provided CloudQuery successfully synced data, remove the old API keys from CloudQuery.
 
+## GitHub App
+CloudQuery authenticates with GitHub as a GitHub App. GitHub Apps have separate concepts of ownership and installation.
+
+- **Ownership** is about who manages the app. Our app, `com-gu-service-catalogue-ent-<STAGE>`, is owned by the enterprise, so only enterprise users can change its settings, such as its requested permissions, private key or client secret.
+- **Installation** is about what permissions the app has been granted. When an app is installed on a target, such as an organisation or a repo, the application owner is given permissions to perform operations on that target. The service catalogue app is installed on the guardian org and on the enterprise, which gives it read access to several org and enterprise APIs. This is how cloudquery authenticates the github API calls it needs to make to collect data.
+
+The credentials are stored in AWS Secrets Manager at `/<STAGE>/deploy/service-catalogue/github-credentials`, as JSON with these keys:
+
+- `app-id` and `private-key` (base64 encoded) are used on all API calls and enable cloudquery to act as the service catalogue app.
+- `org-installation-id` is used by tasks that collect organisation data (most of them).
+- `enterprise-installation-id` is used by tasks that collect enterprise data.
+
+Each task uses a single installation, so it collects either organisation data or enterprise data, not both.
+See [the CDK](../packages/cdk/lib/cloudquery/index.ts) for which installation each task uses.
+
+### How to update permissions
+
+If we want to collect data for a table for which we don't have permissions yet, the process to add the missing permissions is as follows. An enterprise owner needs to update the requested permissions in the configuration of the GitHub app. Once this is saved, enterprise owners and org owners will receive requests to approve the new permissions for their installation of the app. Once these are approved, service catalogue should now be able to access the data.
+
 [^1]: You should receive an email from CloudQuery reminding you to rotate the key. We've also created a repeated event in calendar.
