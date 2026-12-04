@@ -435,8 +435,8 @@ export function addCloudqueryEcsCluster(
 
 	/**
 	 * This secret is a JSON with keys: "private-key", "app-id", "org-installation-id", "enterprise-installation-id"
-	 * 
-	 * It represents a single service catalogue app ("private-key" and "app-id" pair) that is installed 
+	 *
+	 * It represents a single service catalogue app ("private-key" and "app-id" pair) that is installed
 	 * in the org ("org-installation-id") and in the enterprise ("enterprise-installation-id")
 	 */
 	const cloudqueryGithubCredentials = new SecretsManager(

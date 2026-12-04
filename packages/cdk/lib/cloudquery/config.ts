@@ -73,7 +73,6 @@ interface GitHubCloudqueryTableConfig extends CloudqueryTableConfig {
 	includeArchivedRepos?: boolean;
 }
 
-
 type GitHubDiscoveryScope =
 	/**
 	 * A github job can be passed either an enterprise, or an org, never both.
