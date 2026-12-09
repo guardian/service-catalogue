@@ -587,6 +587,21 @@ export function addCloudqueryEcsCluster(
 			additionalCommands: additionalGithubCommands,
 		},
 		{
+			name: 'GitHubEnterpriseSamlIdentities',
+			description:
+				'Collect SAML Identities at the enterprise level from GitHub',
+			schedule: Schedule.cron({ hour: '3', minute: '55' }),
+			config: githubEnterpriseSourceConfig(
+				{
+					org: gitHubOrgName,
+					tables: ['github_enterprise_saml_identities'],
+				},
+				'default',
+			),
+			secrets: githubEnterpriseSecrets,
+			additionalCommands: additionalGithubCommands,
+		},
+		{
 			name: 'GitHubReleases',
 			description: '',
 			schedule: Schedule.cron({ weekDay: 'MON', hour: '10', minute: '0' }), // Every Monday, at 10AM UTC
