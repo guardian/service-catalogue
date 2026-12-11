@@ -1,6 +1,11 @@
 import type { Octokit } from 'octokit';
 import {
 	createSourceFile,
+	isExportAssignment,
+	isIdentifier,
+	isObjectLiteralExpression,
+	isPropertyAssignment,
+	isStringLiteral,
 	ScriptKind,
 	ScriptTarget,
 	type SourceFile,
@@ -26,16 +31,32 @@ export function parseFileToJS(input: string): SourceFile | undefined {
 export function getPathFromConfigFile(
 	sourceFile: SourceFile,
 ): string | undefined {
-	const lines = sourceFile.statements[0]?.getText().split('"');
-	if (!lines) {
-		return;
+	for (const statement of sourceFile.statements) {
+		if (
+			!isExportAssignment(statement) ||
+			statement.isExportEquals ||
+			!isObjectLiteralExpression(statement.expression)
+		) {
+			continue;
+		}
+
+		for (const property of statement.expression.properties) {
+			if (!isPropertyAssignment(property)) {
+				continue;
+			}
+
+			const { name, initializer } = property;
+			if (
+				(isIdentifier(name) || isStringLiteral(name)) &&
+				name.text === 'path' &&
+				isStringLiteral(initializer)
+			) {
+				return initializer.text;
+			}
+		}
 	}
-	const pathIndex = lines.findIndex((line) => line.includes('path'));
-	if (pathIndex < 1) {
-		return;
-	}
-	const path = lines[pathIndex + 1];
-	return path;
+
+	return undefined;
 }
 
 export async function tryToParseJsConfig(
