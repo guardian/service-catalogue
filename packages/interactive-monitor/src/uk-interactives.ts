@@ -75,6 +75,7 @@ export async function isUkInteractive(
 	async function foundInConfigJson() {
 		return await s3PathIsInConfig(octokit, owner, repo, 'config.json');
 	}
+
 	async function foundInS3Json() {
 		return await s3PathIsInConfig(octokit, owner, repo, 'cfg/s3.json');
 	}

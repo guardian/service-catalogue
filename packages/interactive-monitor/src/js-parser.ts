@@ -1,6 +1,11 @@
 import type { Octokit } from 'octokit';
 import {
 	createSourceFile,
+	isExportAssignment,
+	isIdentifier,
+	isObjectLiteralExpression,
+	isPropertyAssignment,
+	isStringLiteral,
 	ScriptKind,
 	ScriptTarget,
 	type SourceFile,
@@ -26,16 +31,34 @@ export function parseFileToJS(input: string): SourceFile | undefined {
 export function getPathFromConfigFile(
 	sourceFile: SourceFile,
 ): string | undefined {
-	const lines = sourceFile.statements[0]?.getText().split('"');
-	if (!lines) {
-		return;
+	for (const statement of sourceFile.statements) {
+		// Skip anything before the export statement
+		if (
+			!isExportAssignment(statement) || // matches export default or export
+			statement.isExportEquals || // Skip export =
+			!isObjectLiteralExpression(statement.expression) // Check for { ... }
+		) {
+			continue; // Skip and try next statement in the file
+		}
+
+		for (const property of statement.expression.properties) {
+			// Only handle key: value pairs
+			if (!isPropertyAssignment(property)) {
+				continue;
+			}
+
+			const { name, initializer } = property;
+			if (
+				(isIdentifier(name) || isStringLiteral(name)) && // Accept key quoted and unquoted
+				name.text === 'path' &&
+				isStringLiteral(initializer) // Require a quoted string
+			) {
+				return initializer.text; // Return without quotes
+			}
+		}
 	}
-	const pathIndex = lines.findIndex((line) => line.includes('path'));
-	if (pathIndex < 1) {
-		return;
-	}
-	const path = lines[pathIndex + 1];
-	return path;
+
+	return undefined; // No path found in the file
 }
 
 export async function tryToParseJsConfig(
