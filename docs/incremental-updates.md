@@ -16,6 +16,12 @@ Enabling incremental updates in the CDK config is straightforward: the syncmode 
 
 CloudQuery performs incremental syncs using a cursor - usually a date field. The cursors are stored in separate tables (`cq_state_{platform}`) which are created by CloudQuery, not through a Prisma migration. It guarantees that it will not miss any data, so it looks as though it's doing 'greater than or equal to' searches, given that repeated incremental syncs always seem to pull in the same amount of data.
 
+## Backfilling an incremental table
+
+Some tables accept a table option that sets how far back the first sync reaches (e.g. `since` on the GitHub Copilot usage metrics tables). This option is only used when the table has no saved cursor in `cq_state_{platform}`. Once a cursor exists, adding or changing the option will not backfill older data.
+
+To backfill without write access to the state table, temporarily remove `'incremental'` from the task, deploy, and let it run once. Without the state backend, the cursor is neither read nor updated, so the table option applies. Then restore `'incremental'`; subsequent syncs resume from the existing cursor.
+
 There is a [dashboard that tracks incremental syncs](https://metrics.gutools.co.uk/d/me4tfqf/incremental-update-monitor?orgId=1&from=now-30d&to=now&timezone=browser&var-Table=$__all). This tracks the number of rows ingested, and the duration of the ingest, by looking at data from the `cloudquery_sync_summaries` using [jsonb_each](https://www.postgresql.org/docs/9.5/functions-json.html#FUNCTIONS-JSON-PROCESSING-TABLE) to pull data out of the relevant JSON objects:
 
 ```sql
