@@ -71,6 +71,14 @@ interface GitHubCloudqueryTableConfig extends CloudqueryTableConfig {
 	 * Whether to include archived repositories in the sync. We set this to true by default
 	 */
 	includeArchivedRepos?: boolean;
+
+	/**
+	 * Per-table options, documented in the Table Options section of each table's reference page.
+	 * @see https://www.cloudquery.io/hub/plugins/source/cloudquery/github/latest/tables
+	 */
+	tableOptions?: Partial<
+		Record<CloudQueryTableToSync, Record<string, unknown>>
+	>;
 }
 
 type GitHubDiscoveryScope =
@@ -251,7 +259,8 @@ function buildGithubSourceConfig(
 	scope: GitHubDiscoveryScope,
 	syncMode?: SyncMode,
 ): CloudQuerySourceConfig {
-	const { tables, org, includeArchivedRepos, concurrency } = tableConfig;
+	const { tables, org, includeArchivedRepos, concurrency, tableOptions } =
+		tableConfig;
 
 	if (concurrency && concurrency > 100) {
 		console.error({
@@ -293,6 +302,7 @@ function buildGithubSourceConfig(
 					},
 				],
 				include_archived_repos: includeArchivedRepos ?? true,
+				table_options: tableOptions,
 			},
 		},
 	};

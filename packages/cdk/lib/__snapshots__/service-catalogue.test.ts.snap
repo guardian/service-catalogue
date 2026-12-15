@@ -21114,6 +21114,13 @@ spec:
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
     include_archived_repos: true
+    table_options:
+      github_copilot_organization_usage_metrics:
+        since: 360 days ago
+      github_copilot_organization_user_teams:
+        since: 360 days ago
+      github_copilot_organization_user_usage_metrics:
+        since: 360 days ago
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql

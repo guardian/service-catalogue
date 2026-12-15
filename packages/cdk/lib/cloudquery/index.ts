@@ -557,6 +557,11 @@ export function addCloudqueryEcsCluster(
 			description:
 				'Collect GitHub Copilot usage metrics for the organisation, users and teams',
 			schedule: Schedule.cron({ hour: '4', minute: '30' }),
+			/*
+			 * `since` only applies when there is no saved cursor in cq_state_github.
+			 * To backfill, delete this task's cursor rows from that table.
+			 * GitHub retains these reports for one year.
+			 */
 			config: githubSourceConfig(
 				{
 					org: gitHubOrgName,
@@ -565,6 +570,15 @@ export function addCloudqueryEcsCluster(
 						'github_copilot_organization_user_teams',
 						'github_copilot_organization_user_usage_metrics',
 					],
+					tableOptions: {
+						github_copilot_organization_usage_metrics: {
+							since: '360 days ago',
+						},
+						github_copilot_organization_user_teams: { since: '360 days ago' },
+						github_copilot_organization_user_usage_metrics: {
+							since: '360 days ago',
+						},
+					},
 				},
 				'incremental',
 			),
