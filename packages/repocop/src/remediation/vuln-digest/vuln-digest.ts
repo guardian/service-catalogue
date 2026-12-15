@@ -125,7 +125,13 @@ function createHumanReadableMessage(
 			? `a ${representative.severity} severity vulnerability`
 			: `${vulnCount} ${representative.severity} severity vulnerabilities`;
 
-	return String.raw`[${removeRepoOwner(group.fullName)}](https://github.com/${group.fullName}) ${alertType === 'general' ? `contains ${vulnerabilityDescription}` : 'contains malware'} ${patchable}, ${cveText}, from ${vulnHyperlink}${alertType === 'general' ? `, introduced via ${ecosystem}` : ''}. There are ${daysToFix} days left to resolve the ${group.vulnerabilities.length > 1 ? 'earliest ' : ''}alert.`;
+	// we may not know how many days are left if the SLA has not been defined for this vulnerability
+	const resolutionPeriod =
+		daysToFix !== undefined
+			? `There ${daysToFix === 1 ? 'is 1 day' : `are ${daysToFix} days`} left to resolve the ${group.vulnerabilities.length > 1 ? 'earliest ' : ''}alert.`
+			: '';
+
+	return String.raw`[${removeRepoOwner(group.fullName)}](https://github.com/${group.fullName}) ${alertType === 'general' ? `contains ${vulnerabilityDescription}` : 'contains malware'} ${patchable}, ${cveText}, from ${vulnHyperlink}${alertType === 'general' ? `, introduced via ${ecosystem}` : ''}. ${resolutionPeriod}`;
 }
 
 function createTeamDashboardLinkAction(

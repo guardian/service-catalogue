@@ -7,5 +7,5 @@ exports[`createDigestForSeverity > matches the full digest message snapshot for 
 `;
 
 exports[`createMalwareDigest > matches the full digest message snapshot for a representative scenario 1`] = `
-"Found 2 malware alerts introduced in the last 60 days. Please address within 1 working day.\\nNote: Malware information provided is only for repositories with a production topic. Currently the only ecosystem supported by Dependabot is npm.\\n\\n[repo](https://github.com/guardian/repo) contains malware with a patch, CVE-M1, CVE-M2, from [bad-package](example.com). There are 1 days left to resolve the earliest alert."
+"Found 2 malware alerts introduced in the last 60 days. Please address within 1 working day.\\nNote: Malware information provided is only for repositories with a production topic. Currently the only ecosystem supported by Dependabot is npm.\\n\\n[repo](https://github.com/guardian/repo) contains malware with a patch, CVE-M1, CVE-M2, from [bad-package](example.com). There is 1 day left to resolve the earliest alert."
 `;

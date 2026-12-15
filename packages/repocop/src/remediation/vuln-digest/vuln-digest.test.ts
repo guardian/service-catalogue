@@ -538,7 +538,7 @@ void describe('createDigestForSeverity', () => {
 		const dueSoon: RepocopVulnerability = {
 			...highRecentVuln(),
 			cves: ['CVE-due-soon'],
-			alert_issue_date: daysAgo(29),
+			alert_issue_date: daysAgo(28),
 		};
 		const dueLater: RepocopVulnerability = {
 			...highRecentVuln(),
