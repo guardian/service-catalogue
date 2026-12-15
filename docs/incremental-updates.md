@@ -18,9 +18,11 @@ CloudQuery performs incremental syncs using a cursor - usually a date field. The
 
 ## Backfilling an incremental table
 
-Some tables accept a table option that sets how far back the first sync reaches (e.g. `since` on the GitHub Copilot usage metrics tables). This option is only used when the table has no saved cursor in `cq_state_{platform}`. Once a cursor exists, adding or changing the option will not backfill older data.
+Some tables accept a table option that sets how far back the first sync reaches (e.g. `since` on the GitHub Copilot usage metrics tables). This option is only used when the table has no saved cursor in the state table. Once a cursor exists, adding or changing the option will not backfill older data.
 
-To backfill without write access to the state table, temporarily remove `'incremental'` from the task, deploy, and let it run once. Without the state backend, the cursor is neither read nor updated, so the table option applies. Then restore `'incremental'`; subsequent syncs resume from the existing cursor.
+To backfill, delete the table's cursor rows from `cq_state_{platform}` (requires write access), then let the task run.
+
+Don't remove `'incremental'` from the task to work around the cursor: without the state backend, the GitHub Copilot tables only fetched the latest 28 days, and `overwrite-delete-stale` deleted all older rows.
 
 There is a [dashboard that tracks incremental syncs](https://metrics.gutools.co.uk/d/me4tfqf/incremental-update-monitor?orgId=1&from=now-30d&to=now&timezone=browser&var-Table=$__all). This tracks the number of rows ingested, and the duration of the ingest, by looking at data from the `cloudquery_sync_summaries` using [jsonb_each](https://www.postgresql.org/docs/9.5/functions-json.html#FUNCTIONS-JSON-PROCESSING-TABLE) to pull data out of the relevant JSON objects:
 

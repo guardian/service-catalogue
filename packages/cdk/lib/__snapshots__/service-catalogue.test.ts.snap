@@ -21101,6 +21101,9 @@ spec:
   skip_dependent_tables: true
   destinations:
     - postgresql
+  backend_options:
+    table_name: cq_state_github
+    connection: '\\''@@plugins.postgresql.connection'\\''
   spec:
     concurrency: 100
     orgs:

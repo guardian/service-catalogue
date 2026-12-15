@@ -558,25 +558,30 @@ export function addCloudqueryEcsCluster(
 				'Collect GitHub Copilot usage metrics for the organisation, users and teams',
 			schedule: Schedule.cron({ hour: '4', minute: '30' }),
 			/*
-			 * TEMPORARY: incremental sync is disabled so the saved cursors in cq_state_github
-			 * are ignored and `since` backfills historic data. Restore 'incremental' after one run.
+			 * `since` only applies when there is no saved cursor in cq_state_github.
+			 * To backfill, delete this task's cursor rows from that table.
 			 * GitHub retains these reports for one year.
 			 */
-			config: githubSourceConfig({
-				org: gitHubOrgName,
-				tables: [
-					'github_copilot_organization_usage_metrics',
-					'github_copilot_organization_user_teams',
-					'github_copilot_organization_user_usage_metrics',
-				],
-				tableOptions: {
-					github_copilot_organization_usage_metrics: { since: '360 days ago' },
-					github_copilot_organization_user_teams: { since: '360 days ago' },
-					github_copilot_organization_user_usage_metrics: {
-						since: '360 days ago',
+			config: githubSourceConfig(
+				{
+					org: gitHubOrgName,
+					tables: [
+						'github_copilot_organization_usage_metrics',
+						'github_copilot_organization_user_teams',
+						'github_copilot_organization_user_usage_metrics',
+					],
+					tableOptions: {
+						github_copilot_organization_usage_metrics: {
+							since: '360 days ago',
+						},
+						github_copilot_organization_user_teams: { since: '360 days ago' },
+						github_copilot_organization_user_usage_metrics: {
+							since: '360 days ago',
+						},
 					},
 				},
-			}),
+				'incremental',
+			),
 			secrets: githubSecrets,
 			additionalCommands: additionalGithubCommands,
 			memoryLimitMiB: 2048,
