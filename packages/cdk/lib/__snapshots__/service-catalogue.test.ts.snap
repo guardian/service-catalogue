@@ -18693,7 +18693,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -18711,12 +18711,12 @@ spec:
     concurrency: 100
     orgs:
       - guardian
+    include_archived_repos: true
     app_auth:
       - org: guardian
         private_key_path: /usr/share/cloudquery/github-private-key
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
-    include_archived_repos: true
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -18842,6 +18842,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -19493,7 +19507,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -19508,12 +19522,12 @@ spec:
     concurrency: 100
     orgs:
       - guardian
+    include_archived_repos: true
     app_auth:
       - org: guardian
         private_key_path: /usr/share/cloudquery/github-private-key
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
-    include_archived_repos: true
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -19639,6 +19653,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -20290,7 +20318,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -20307,12 +20335,12 @@ spec:
     concurrency: 100
     enterprises:
       - guardian
+    include_archived_repos: true
     app_auth:
       - org: guardian
         private_key_path: /usr/share/cloudquery/github-private-key
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
-    include_archived_repos: true
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -20438,6 +20466,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":enterprise-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -21089,7 +21131,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -21108,12 +21150,12 @@ spec:
     concurrency: 100
     orgs:
       - guardian
+    include_archived_repos: true
     app_auth:
       - org: guardian
         private_key_path: /usr/share/cloudquery/github-private-key
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
-    include_archived_repos: true
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -21239,6 +21281,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -21890,7 +21946,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -21904,8 +21960,8 @@ spec:
     concurrency: 100
     enterprises:
       - guardian
-    access_token: \${file:/usr/share/cloudquery/github-saml-token}
     include_archived_repos: true
+    access_token: \${file:/usr/share/cloudquery/github-saml-token}
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -22031,6 +22087,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":enterprise-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -22972,7 +23042,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -22989,12 +23059,12 @@ spec:
     concurrency: 100
     orgs:
       - guardian
+    include_archived_repos: true
     app_auth:
       - org: guardian
         private_key_path: /usr/share/cloudquery/github-private-key
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
-    include_archived_repos: true
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -23120,6 +23190,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -23515,7 +23599,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github-languages
   path: guardian/github-languages
@@ -23655,6 +23739,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -24272,7 +24370,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -24416,6 +24514,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -25067,7 +25179,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -25086,12 +25198,12 @@ spec:
     concurrency: 2
     orgs:
       - guardian
+    include_archived_repos: true
     app_auth:
       - org: guardian
         private_key_path: /usr/share/cloudquery/github-private-key
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
-    include_archived_repos: true
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -25217,6 +25329,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
@@ -25868,7 +25994,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;printf 'kind: source
+              "echo -n $GITHUB_PRIVATE_KEY | base64 -d > /usr/share/cloudquery/github-private-key;echo -n $GITHUB_APP_ID >  /usr/share/cloudquery/github-app-id;echo -n $GITHUB_INSTALLATION_ID >  /usr/share/cloudquery/github-installation-id;echo -n $GITHUB_SAML_TOKEN >  /usr/share/cloudquery/github-saml-token;printf 'kind: source
 spec:
   name: github
   path: cloudquery/github
@@ -25887,12 +26013,12 @@ spec:
     concurrency: 100
     orgs:
       - guardian
+    include_archived_repos: true
     app_auth:
       - org: guardian
         private_key_path: /usr/share/cloudquery/github-private-key
         app_id: \${file:/usr/share/cloudquery/github-app-id}
         installation_id: \${file:/usr/share/cloudquery/github-installation-id}
-    include_archived_repos: true
 ' > /usr/share/cloudquery/source.yaml;printf 'kind: destination
 spec:
   name: postgresql
@@ -26018,6 +26144,20 @@ spec:
                         "Ref": "githubcredentialsAF453741",
                       },
                       ":org-installation-id::",
+                    ],
+                  ],
+                },
+              },
+              {
+                "Name": "GITHUB_SAML_TOKEN",
+                "ValueFrom": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Ref": "githubcredentialsAF453741",
+                      },
+                      ":saml-personal-token::",
                     ],
                   ],
                 },
