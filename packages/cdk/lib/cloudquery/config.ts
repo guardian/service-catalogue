@@ -239,13 +239,13 @@ export function githubSourceConfig(
 export function githubEnterpriseSourceConfig(
 	tableConfig: GitHubCloudqueryTableConfig,
 	syncMode?: SyncMode,
-	authMode?: AuthMode
+	authMode?: AuthMode,
 ): CloudQuerySourceConfig {
 	return buildGithubSourceConfig(
 		tableConfig,
 		{ enterprises: ['guardian'] },
 		syncMode,
-		authMode
+		authMode,
 	);
 }
 
@@ -267,24 +267,27 @@ function buildGithubSourceConfig(
 		);
 	}
 
-	const app_auth = {app_auth: [
-		{
-			org,
+	const app_auth = {
+		app_auth: [
+			{
+				org,
 
-			// For simplicity, read all configuration from disk.
-			private_key_path: `${serviceCatalogueConfigDirectory}/github-private-key`,
-			app_id:
-				'${' +
-				`file:${serviceCatalogueConfigDirectory}/github-app-id` +
-				'}',
-			installation_id:
-				'${' +
-				`file:${serviceCatalogueConfigDirectory}/github-installation-id` +
-				'}',
-		},
-	]}
+				// For simplicity, read all configuration from disk.
+				private_key_path: `${serviceCatalogueConfigDirectory}/github-private-key`,
+				app_id:
+					'${' + `file:${serviceCatalogueConfigDirectory}/github-app-id` + '}',
+				installation_id:
+					'${' +
+					`file:${serviceCatalogueConfigDirectory}/github-installation-id` +
+					'}',
+			},
+		],
+	};
 
-	const token_auth = {access_token: '${' + `file:${serviceCatalogueConfigDirectory}/github-saml-token` + '}'}
+	const token_auth = {
+		access_token:
+			'${' + `file:${serviceCatalogueConfigDirectory}/github-saml-token` + '}',
+	};
 
 	return {
 		kind: 'source',
