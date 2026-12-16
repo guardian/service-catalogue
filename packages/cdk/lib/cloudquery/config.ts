@@ -9,6 +9,7 @@ import { CloudQueryPluginVersions } from 'cloudquery-tables/versions';
 import { dump } from 'js-yaml';
 
 export type SyncMode = 'default' | 'incremental';
+export type AuthMode = 'default' | 'token';
 
 type BackendOptions = {
 	table_name: `cq_state_${string}`;
@@ -238,11 +239,13 @@ export function githubSourceConfig(
 export function githubEnterpriseSourceConfig(
 	tableConfig: GitHubCloudqueryTableConfig,
 	syncMode?: SyncMode,
+	authMode?: AuthMode,
 ): CloudQuerySourceConfig {
 	return buildGithubSourceConfig(
 		tableConfig,
 		{ enterprises: ['guardian'] },
 		syncMode,
+		authMode,
 	);
 }
 
@@ -250,6 +253,7 @@ function buildGithubSourceConfig(
 	tableConfig: GitHubCloudqueryTableConfig,
 	scope: GitHubDiscoveryScope,
 	syncMode?: SyncMode,
+	authMode: AuthMode = 'default',
 ): CloudQuerySourceConfig {
 	const { tables, org, includeArchivedRepos, concurrency } = tableConfig;
 
@@ -262,6 +266,28 @@ function buildGithubSourceConfig(
 			`Concurrency is set to ${concurrency}, which exceeds GitHub's secondary rate limits.`,
 		);
 	}
+
+	const app_auth = {
+		app_auth: [
+			{
+				org,
+
+				// For simplicity, read all configuration from disk.
+				private_key_path: `${serviceCatalogueConfigDirectory}/github-private-key`,
+				app_id:
+					'${' + `file:${serviceCatalogueConfigDirectory}/github-app-id` + '}',
+				installation_id:
+					'${' +
+					`file:${serviceCatalogueConfigDirectory}/github-installation-id` +
+					'}',
+			},
+		],
+	};
+
+	const token_auth = {
+		access_token:
+			'${' + `file:${serviceCatalogueConfigDirectory}/github-saml-token` + '}',
+	};
 
 	return {
 		kind: 'source',
@@ -276,23 +302,8 @@ function buildGithubSourceConfig(
 			spec: {
 				concurrency: concurrency ?? 100, // https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2026-03-10#about-secondary-rate-limits
 				...scope,
-				app_auth: [
-					{
-						org,
-
-						// For simplicity, read all configuration from disk.
-						private_key_path: `${serviceCatalogueConfigDirectory}/github-private-key`,
-						app_id:
-							'${' +
-							`file:${serviceCatalogueConfigDirectory}/github-app-id` +
-							'}',
-						installation_id:
-							'${' +
-							`file:${serviceCatalogueConfigDirectory}/github-installation-id` +
-							'}',
-					},
-				],
 				include_archived_repos: includeArchivedRepos ?? true,
+				...(authMode === 'default' ? app_auth : token_auth),
 			},
 		},
 	};

@@ -460,6 +460,10 @@ export function addCloudqueryEcsCluster(
 			cloudqueryGithubCredentials,
 			'org-installation-id',
 		),
+		GITHUB_SAML_TOKEN: Secret.fromSecretsManager(
+			cloudqueryGithubCredentials,
+			'saml-personal-token',
+		),
 	};
 
 	const githubEnterpriseSecrets: Record<string, Secret> = {
@@ -475,12 +479,17 @@ export function addCloudqueryEcsCluster(
 			cloudqueryGithubCredentials,
 			'enterprise-installation-id',
 		),
+		GITHUB_SAML_TOKEN: Secret.fromSecretsManager(
+			cloudqueryGithubCredentials,
+			'saml-personal-token',
+		),
 	};
 
 	const additionalGithubCommands = [
 		`echo -n $GITHUB_PRIVATE_KEY | base64 -d > ${serviceCatalogueConfigDirectory}/github-private-key`,
 		`echo -n $GITHUB_APP_ID >  ${serviceCatalogueConfigDirectory}/github-app-id`,
 		`echo -n $GITHUB_INSTALLATION_ID >  ${serviceCatalogueConfigDirectory}/github-installation-id`,
+		`echo -n $GITHUB_SAML_TOKEN >  ${serviceCatalogueConfigDirectory}/github-saml-token`,
 	];
 
 	const githubSources: CloudquerySource[] = [
@@ -582,6 +591,22 @@ export function addCloudqueryEcsCluster(
 					tables: ['github_copilot_enterprise_usage_metrics'],
 				},
 				'incremental',
+			),
+			secrets: githubEnterpriseSecrets,
+			additionalCommands: additionalGithubCommands,
+		},
+		{
+			name: 'GitHubEnterpriseSamlIdentities',
+			description:
+				'Collect SAML Identities at the enterprise level from GitHub',
+			schedule: Schedule.cron({ hour: '3', minute: '55' }),
+			config: githubEnterpriseSourceConfig(
+				{
+					org: gitHubOrgName,
+					tables: ['github_enterprise_saml_identities'],
+				},
+				'default',
+				'token',
 			),
 			secrets: githubEnterpriseSecrets,
 			additionalCommands: additionalGithubCommands,
