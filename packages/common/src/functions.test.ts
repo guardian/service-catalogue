@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import type { SNSEvent } from 'aws-lambda';
 import {
 	anghammaradThreadKey,
+	applyTopics,
 	branchProtectionCtas,
 	daysLeftToFix,
 	getEnvOrThrow,
@@ -306,7 +307,7 @@ const MOCK_ONE_DAY_AGO = new Date('2024-01-09');
 const MOCK_NEARLY_TWO_DAYS_AGO = new Date('2024-01-08').setMinutes(1);
 const MOCK_ONE_WEEK_AGO = new Date('2024-01-03');
 
-void describe('FBSP SLA window', () => {
+void describe('FSBP SLA window', () => {
 	beforeEach(() => {
 		mock.timers.enable({ apis: ['Date'], now: MOCK_TODAY });
 	});
@@ -383,5 +384,42 @@ void describe('Failure on empty arrays', () => {
 		assert.doesNotThrow(() => toNonEmptyArray(nonEmptyArray));
 		assert.deepStrictEqual(toNonEmptyArray(nonEmptyArray), nonEmptyArray);
 		assert.deepStrictEqual(toNonEmptyArray(nonEmptyArray), typedNonEmptyArray);
+	});
+});
+
+void describe('applyTopics', () => {
+	const getAllTopics = mock.fn<() => Promise<{ data: { names: string[] } }>>();
+	const replaceAllTopics = mock.fn<(args: { names: string[] }) => void>();
+	const octokit = {
+		rest: {
+			repos: {
+				getAllTopics,
+				replaceAllTopics,
+			},
+		},
+	};
+
+	void it('appends new topic', async () => {
+		getAllTopics.mock.mockImplementationOnce(() =>
+			Promise.resolve({ data: { names: ['topic 1'] } }),
+		);
+		await applyTopics('repo', 'owner', octokit, 'new topic', []);
+
+		assert.deepStrictEqual(replaceAllTopics.mock.calls[0]?.arguments[0].names, [
+			'topic 1',
+			'new topic',
+		]);
+	});
+
+	void it('strips any existing known status topics', async () => {
+		getAllTopics.mock.mockImplementationOnce(() =>
+			Promise.resolve({ data: { names: ['known topic', 'topic 1'] } }),
+		);
+		await applyTopics('repo', 'owner', octokit, 'new topic', ['known topic']);
+
+		assert.deepStrictEqual(replaceAllTopics.mock.calls[0]?.arguments[0].names, [
+			'topic 1',
+			'new topic',
+		]);
 	});
 });

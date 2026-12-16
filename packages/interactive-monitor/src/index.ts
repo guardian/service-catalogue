@@ -2,6 +2,7 @@ import { SNSClient } from '@aws-sdk/client-sns';
 import { Anghammarad, RequestedChannel } from '@guardian/anghammarad';
 import type { SNSHandler } from 'aws-lambda';
 import { awsClientConfig } from 'common/aws.js';
+import { knownStatusTopics } from 'common/constants.js';
 import {
 	applyTopics,
 	parseEvent,
@@ -68,7 +69,13 @@ export async function assessRepos(events: string[], config: Config) {
 		if (onProd) {
 			await Promise.all(
 				interactives.map((repo) =>
-					applyTopics(repo.repo, owner, octokit, 'interactive'),
+					applyTopics(
+						repo.repo,
+						owner,
+						octokit,
+						'interactive',
+						knownStatusTopics,
+					),
 				),
 			);
 		}
