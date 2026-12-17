@@ -10,6 +10,7 @@ import type { EvaluationResult, Team } from '../../types.js';
 import { removeRepoOwner } from '../shared-utilities.js';
 import {
 	createDigestForSeverity,
+	createHumanReadableMessage,
 	createMalwareDigest,
 	groupVulnerabilitiesByPackage,
 	removeNonRuntimeVulns,
@@ -667,6 +668,61 @@ void describe('createDigestForSeverity', () => {
 		);
 
 		t.assert.snapshot(message);
+	});
+});
+
+void describe('createHumanReadableMessage', () => {
+	void before(() => {
+		// Some tests rely on knowing the current date to calculate remaining days to fix.
+		// This can be thrown off when tests are run on Fridays or Weekdays due to the way "days left to fix" is calculated.
+		mock.timers.enable({ apis: ['Date'] });
+		mock.timers.setTime(new Date('2026-09-09').getMilliseconds());
+	});
+
+	void after(() => {
+		// remove the timer mocks after this suite completes
+		mock.timers.reset();
+	});
+	void it('creates expected message for a regular vulnerability group', () => {
+		const group = groupVulnerabilitiesByPackage([highRecentVuln()])[0]!;
+		const message = createHumanReadableMessage(group, 'general');
+
+		assert.strictEqual(
+			message,
+			'[repo](https://github.com/guardian/repo) contains a high severity vulnerability with a patch, CVE-123, from [leftpad](example.com), introduced via pip. There are 30 days left to resolve the alert.',
+		);
+	});
+
+	void it('creates expected message for a malware vulnerability group', () => {
+		const vuln: RepocopVulnerability = {
+			...highRecentVuln(),
+			alert_type: 'malware',
+		};
+		const group = groupVulnerabilitiesByPackage([vuln])[0]!;
+		const message = createHumanReadableMessage(group, 'malware');
+
+		assert.strictEqual(
+			message,
+			'[repo](https://github.com/guardian/repo) contains malware with a patch, CVE-123, from [leftpad](example.com). There is 1 day left to resolve the alert.',
+		);
+	});
+
+	void it('safely drops "N days left" message when SLA couldn\'t be identified', () => {
+		const vuln: RepocopVulnerability = {
+			...highRecentVuln(),
+			severity: 'unknown',
+		};
+		const group = groupVulnerabilitiesByPackage([vuln])[0]!;
+		const message = createHumanReadableMessage(group, 'general');
+
+		assert.doesNotMatch(
+			message,
+			/(is|are) \d+ days? left to resolve the alerts?/,
+		);
+		assert.strictEqual(
+			'[repo](https://github.com/guardian/repo) contains a unknown severity vulnerability with a patch, CVE-123, from [leftpad](example.com), introduced via pip. ',
+			message,
+		);
 	});
 });
 

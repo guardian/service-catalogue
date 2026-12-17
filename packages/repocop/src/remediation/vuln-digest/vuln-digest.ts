@@ -93,7 +93,7 @@ function getOwningRepos(
 	return resultsOwnedByTeam;
 }
 
-function createHumanReadableMessage(
+export function createHumanReadableMessage(
 	group: VulnerabilityGroup,
 	alertType: AlertType = 'general',
 ): string {
