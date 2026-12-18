@@ -1,3 +1,7 @@
+import {
+	knownStatusTopics,
+	topicsNotRequiringAdminTeam,
+} from 'common/constants.js';
 import type {
 	github_languages,
 	github_repository_branches,
@@ -71,7 +75,7 @@ function hasBranchProtection(
 function hasAdminTeam(repo: Repository, teams: view_repo_ownership[]): boolean {
 	// Repos that have explicitly been classified as these topics are exempt.
 	// Any other repos, regardless of topic, need to be owned by a team, or assigned one of these topics.
-	const exemptedTopics = ['prototype', 'learning', 'hackday', 'interactive'];
+	const exemptedTopics = topicsNotRequiringAdminTeam;
 	const isExempt =
 		repo.topics.filter((topic) => exemptedTopics.includes(topic)).length > 0;
 
@@ -80,24 +84,16 @@ function hasAdminTeam(repo: Repository, teams: view_repo_ownership[]): boolean {
 
 	return isExempt || hasAdminTeam;
 }
+
 /**
  * Evaluate the following rule for a Github repository:
  *   > Repositories should have one and only one of the following topics to help understand what is in production.
  *   > Repositories owned only by non-P&E teams are exempt.
  */
 function hasStatusTopic(repo: Repository): boolean {
-	const validTopics = [
-		'prototype',
-		'learning',
-		'hackday',
-		'testing',
-		'documentation',
-		'production',
-		'interactive',
-	];
-
 	return (
-		repo.topics.filter((topic) => validTopics.includes(topic)).length === 1
+		repo.topics.filter((topic) => knownStatusTopics.includes(topic)).length ===
+		1
 	);
 }
 

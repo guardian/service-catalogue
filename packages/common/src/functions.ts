@@ -158,11 +158,17 @@ export async function applyTopics(
 	owner: string,
 	octokit: Octokit,
 	topic: string,
+	knownStatusTopics: string[],
 ) {
 	/* eslint-disable @typescript-eslint/no-unsafe-member-access  -- this is not unsafe */
 	console.log(`Applying ${topic} topic to ${repo}`);
-	const topics = (await octokit.rest.repos.getAllTopics({ owner, repo })).data
-		.names;
+	const existingTopics: string[] = (
+		await octokit.rest.repos.getAllTopics({ owner, repo })
+	).data.names;
+	const topics = existingTopics.filter(
+		// strip off any existing status topic, eg. to avoid repo being tagged both "production" and "prototype"
+		(existingTopic) => !knownStatusTopics.includes(existingTopic),
+	);
 	const names = topics.concat([topic]);
 	await octokit.rest.repos.replaceAllTopics({ owner, repo, names });
 	/* eslint-enable @typescript-eslint/no-unsafe-member-access */
