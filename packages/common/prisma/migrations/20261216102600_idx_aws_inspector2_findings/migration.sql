@@ -33,8 +33,6 @@ DO $$
                 title                         text,
                 updated_at                    timestamp
             );
-
-            ALTER TABLE aws_inspector2_findings OWNER TO postgres;
         END IF;
     END;
 $$;
