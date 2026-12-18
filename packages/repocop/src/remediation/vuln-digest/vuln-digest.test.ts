@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { describe, it, mock } from 'node:test';
+import { after, before, beforeEach, describe, it, mock } from 'node:test';
 import type {
 	repocop_github_repository_rules,
 	view_repo_ownership,
@@ -14,10 +14,6 @@ import {
 	groupVulnerabilitiesByPackage,
 	removeNonRuntimeVulns,
 } from './vuln-digest.js';
-
-// Some tests rely on knowing the current date to calculate remaining days to fix.
-// This can be thrown off when tests are run on Fridays or Weekdays due to the way "days left to fix" is calculated.
-mock.timers.enable({ apis: ['Date'], now: new Date('2026-09-09') });
 
 const fullName = 'guardian/repo';
 const anotherFullName = 'guardian/another-repo';
@@ -84,7 +80,7 @@ const anotherResult: EvaluationResult = {
 	vulnerabilities: [],
 };
 
-const highRecentVuln: RepocopVulnerability = {
+const highRecentVuln = (): RepocopVulnerability => ({
 	source: 'Dependabot',
 	full_name: fullName,
 	open: true,
@@ -104,10 +100,10 @@ const highRecentVuln: RepocopVulnerability = {
 	alert_updated_at: new Date('2026-06-18T00:00:00.000Z'),
 	html_url: 'https://github.com/guardian/some-repo/security/dependabot/1',
 	epss_percentage: 0.1,
-};
+});
 
 const recentMalware: RepocopVulnerability = {
-	...highRecentVuln,
+	...highRecentVuln(),
 	alert_type: 'malware',
 	package: 'bad-package',
 };
@@ -146,6 +142,22 @@ function daysAgo(days: number): Date {
 }
 
 void describe('createDigestForSeverity', () => {
+	void before(() => {
+		// Some tests rely on knowing the current date to calculate remaining days to fix.
+		// This can be thrown off when tests are run on Fridays or Weekdays due to the way "days left to fix" is calculated.
+		mock.timers.enable({ apis: ['Date'] });
+	});
+
+	void after(() => {
+		// remove the timer mocks after this suite completes
+		mock.timers.reset();
+	});
+
+	void beforeEach(() => {
+		// some tests set their own custom date, so reset to a known default before each test starts
+		mock.timers.setTime(new Date('2026-09-09').getMilliseconds());
+	});
+
 	void it('returns undefined when the total vulnerability count is zero', () => {
 		assert.strictEqual(
 			createDigestForSeverity(
@@ -161,14 +173,14 @@ void describe('createDigestForSeverity', () => {
 
 	void it('returns vulnerabilities in priority order', () => {
 		const patchableInSLA: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: true,
 			within_sla: true,
 			package: 'patchableInSLA',
 		};
 
 		const unpatchableInSLAToday: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: false,
 			within_sla: true,
 			package: 'unpatchableInSLAToday',
@@ -176,7 +188,7 @@ void describe('createDigestForSeverity', () => {
 		};
 
 		const unpatchableInSLAYesterday: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: false,
 			within_sla: true,
 			package: 'unpatchableInSLAYesterday',
@@ -184,7 +196,7 @@ void describe('createDigestForSeverity', () => {
 		};
 
 		const unpatchableInSLADayBeforeYesterday: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: false,
 			within_sla: true,
 			package: 'unpatchableInSLADayBeforeYesterday',
@@ -192,14 +204,14 @@ void describe('createDigestForSeverity', () => {
 		};
 
 		const patchableOutsideSLA: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: true,
 			within_sla: false,
 			package: 'patchableOutsideSLA',
 		};
 
 		const unpatchableOutsideSLA: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: false,
 			within_sla: false,
 			package: 'unpatchableOutsideSLA',
@@ -240,7 +252,7 @@ void describe('createDigestForSeverity', () => {
 	void it('returns a digest when a result contains a vulnerability', () => {
 		const resultWithVuln: EvaluationResult = {
 			...result,
-			vulnerabilities: [highRecentVuln],
+			vulnerabilities: [highRecentVuln()],
 		};
 
 		const digest = createDigestForSeverity(
@@ -257,7 +269,7 @@ void describe('createDigestForSeverity', () => {
 
 	void it('recognises that an SBT dependency could come from Maven', () => {
 		const vuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'jackson',
 			urls: ['example.com'],
 			ecosystem: 'maven',
@@ -284,11 +296,11 @@ void describe('createDigestForSeverity', () => {
 	void it('returns the correct digest for the correct team', () => {
 		const resultWithVuln: EvaluationResult = {
 			...result,
-			vulnerabilities: [highRecentVuln],
+			vulnerabilities: [highRecentVuln()],
 		};
 
 		const anotherVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			full_name: anotherFullName,
 			package: 'rightpad',
 		};
@@ -327,13 +339,13 @@ void describe('createDigestForSeverity', () => {
 
 	void it('only returns vulnerabilities created in the last 60 days', () => {
 		const included: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'rightpad',
 			alert_issue_date: daysAgo(59),
 		};
 
 		const excluded: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'oldpad',
 			alert_issue_date: daysAgo(61),
 		};
@@ -359,7 +371,7 @@ void describe('createDigestForSeverity', () => {
 
 	void it('uses a fallback when there is no CVE', () => {
 		const noCveVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: [],
 		};
 
@@ -383,7 +395,7 @@ void describe('createDigestForSeverity', () => {
 
 	void it('uses plain package text when there are no valid URLs', () => {
 		const noUrlVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			urls: [],
 		};
 
@@ -408,14 +420,14 @@ void describe('createDigestForSeverity', () => {
 
 	void it('ignores vulnerabilities with a different severity', () => {
 		const mediumVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			severity: 'medium',
 			package: 'medium-package',
 		};
 
 		const resultWithMixedVulns: EvaluationResult = {
 			...result,
-			vulnerabilities: [highRecentVuln, mediumVuln],
+			vulnerabilities: [highRecentVuln(), mediumVuln],
 		};
 
 		const message = getMessage(
@@ -433,14 +445,14 @@ void describe('createDigestForSeverity', () => {
 	});
 	void it('ignores malware vulnerabilities when passed mixed results', () => {
 		const malwareVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'bad-package',
 			alert_type: 'malware',
 		};
 
 		const resultWithMixedAlerts: EvaluationResult = {
 			...result,
-			vulnerabilities: [highRecentVuln, malwareVuln],
+			vulnerabilities: [highRecentVuln(), malwareVuln],
 		};
 
 		const message = getMessage(
@@ -460,13 +472,13 @@ void describe('createDigestForSeverity', () => {
 		const manyVulns: RepocopVulnerability[] = Array.from(
 			{ length: 20 },
 			(_, i) => ({
-				...highRecentVuln,
+				...highRecentVuln(),
 				package: `package-${i}`,
 			}),
 		);
 
 		const anotherVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			full_name: anotherFullName,
 			package: 'rightpad',
 		};
@@ -492,11 +504,11 @@ void describe('createDigestForSeverity', () => {
 
 	void it('consolidates multiple CVEs for the same package into a single message', () => {
 		const cveOne: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-1'],
 		};
 		const cveTwo: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-2'],
 		};
 
@@ -524,12 +536,12 @@ void describe('createDigestForSeverity', () => {
 
 	void it('shows the days left to fix for the soonest-expiring vulnerability in the group', () => {
 		const dueSoon: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-due-soon'],
 			alert_issue_date: daysAgo(29),
 		};
 		const dueLater: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-due-later'],
 			alert_issue_date: daysAgo(0),
 		};
@@ -563,11 +575,11 @@ void describe('createDigestForSeverity', () => {
 	});
 
 	void it('matches the full digest message snapshot for a representative scenario', (t) => {
-		// Mock the current date to ensure consistent "days left to fix" calculations in the snapshot.
+		// Mock the current date to a known Thursday date to ensure consistent "days left to fix" calculations in the snapshot.
 		mock.timers.setTime(new Date('2026-10-08').getMilliseconds());
 
 		const patchableWithTwoCves: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'leftpad',
 			cves: ['CVE-100'],
 			is_patchable: true,
@@ -579,7 +591,7 @@ void describe('createDigestForSeverity', () => {
 			cves: ['CVE-200'],
 		};
 		const unpatchableWithOneCve: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'rightpad',
 			cves: ['CVE-300'],
 			is_patchable: false,
@@ -615,7 +627,7 @@ void describe('createDigestForSeverity', () => {
 		mock.timers.setTime(new Date('2026-10-09').getMilliseconds());
 
 		const patchableWithTwoCves: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'leftpad',
 			cves: ['CVE-100'],
 			is_patchable: true,
@@ -627,7 +639,7 @@ void describe('createDigestForSeverity', () => {
 			cves: ['CVE-200'],
 		};
 		const unpatchableWithOneCve: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'rightpad',
 			cves: ['CVE-300'],
 			is_patchable: false,
@@ -661,11 +673,11 @@ void describe('createDigestForSeverity', () => {
 void describe('groupVulnerabilitiesByPackage', () => {
 	void it('merges multiple CVEs for the same package, repo, and patchable status into one group', () => {
 		const cveOne: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-1'],
 		};
 		const cveTwo: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-2'],
 		};
 
@@ -677,11 +689,11 @@ void describe('groupVulnerabilitiesByPackage', () => {
 
 	void it('keeps groups for the same package separate when patchable status differs', () => {
 		const patchable: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: true,
 		};
 		const unpatchable: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			is_patchable: false,
 		};
 
@@ -692,11 +704,11 @@ void describe('groupVulnerabilitiesByPackage', () => {
 
 	void it('keeps groups for the same package separate when the repo differs', () => {
 		const inFirstRepo: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			full_name: fullName,
 		};
 		const inAnotherRepo: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			full_name: anotherFullName,
 		};
 
@@ -707,11 +719,11 @@ void describe('groupVulnerabilitiesByPackage', () => {
 
 	void it('keeps groups for different packages in the same repo separate', () => {
 		const packageOne: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'leftpad',
 		};
 		const packageTwo: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'rightpad',
 		};
 
@@ -722,12 +734,12 @@ void describe('groupVulnerabilitiesByPackage', () => {
 
 	void it('selects the vulnerability with the soonest deadline as the representative', () => {
 		const dueSoon: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-due-soon'],
 			alert_issue_date: daysAgo(29),
 		};
 		const dueLater: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			cves: ['CVE-due-later'],
 			alert_issue_date: daysAgo(0),
 		};
@@ -742,8 +754,8 @@ void describe('groupVulnerabilitiesByPackage', () => {
 void describe('removeNonRuntimeVulns', () => {
 	void it('removes non-runtime vulnerabilities', () => {
 		const runtimeAndDevVulns: RepocopVulnerability[] = [
-			highRecentVuln,
-			{ ...highRecentVuln, scope: 'development', package: 'dev-only' },
+			highRecentVuln(),
+			{ ...highRecentVuln(), scope: 'development', package: 'dev-only' },
 		];
 
 		const resultWithVulns: EvaluationResult = {
@@ -761,7 +773,7 @@ void describe('removeNonRuntimeVulns', () => {
 
 	void it('removes results with no runtime vulnerabilities', () => {
 		const devVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			scope: 'development',
 		};
 
@@ -777,8 +789,8 @@ void describe('removeNonRuntimeVulns', () => {
 
 	void it('does not mutate the original results', () => {
 		const runtimeAndDevVulns: RepocopVulnerability[] = [
-			highRecentVuln,
-			{ ...highRecentVuln, scope: 'development', package: 'dev-only' },
+			highRecentVuln(),
+			{ ...highRecentVuln(), scope: 'development', package: 'dev-only' },
 		];
 
 		const resultWithVulns: EvaluationResult = {
@@ -936,7 +948,7 @@ void describe('createMalwareDigest', () => {
 
 	void it('ignores non-malware vulnerabilities', () => {
 		const nonMalwareVuln: RepocopVulnerability = {
-			...highRecentVuln,
+			...highRecentVuln(),
 			package: 'not-malware',
 			alert_type: 'general',
 		};
