@@ -1,7 +1,7 @@
 generator client {
   provider        = "prisma-client"
   output          = "../prisma-client"
-  previewFeatures = ["partialIndexes", "views"]
+  previewFeatures = ["views"]
   binaryTargets   = ["native", "linux-arm64-openssl-3.0.x"]
 }
 
@@ -1298,9 +1298,7 @@ model aws_inspector2_findings {
   title                         String?
   updated_at                    DateTime? @db.Timestamp(6)
 
-  @@index([aws_account_id, severity], map: "aws_inspector2_findings_active_critical_high_pkg_account_idx", where: raw("((type = 'PACKAGE_VULNERABILITY'::text) AND (status = 'ACTIVE'::text) AND (severity = ANY (ARRAY['CRITICAL'::text, 'HIGH'::text])))"))
-  @@index([aws_account_id], map: "aws_inspector2_findings_active_critical_pkg_account_idx", where: raw("((type = 'PACKAGE_VULNERABILITY'::text) AND (status = 'ACTIVE'::text) AND (severity = 'CRITICAL'::text))"))
-  @@index([aws_account_id], map: "aws_inspector2_findings_active_high_pkg_account_idx", where: raw("((type = 'PACKAGE_VULNERABILITY'::text) AND (status = 'ACTIVE'::text) AND (severity = 'HIGH'::text))"))
+  @@index([type, status, severity, aws_account_id], map: "aws_inspector2_findings_type_status_severity_account_idx")
   @@index([finding_arn])
 }
 
