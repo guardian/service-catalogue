@@ -868,6 +868,17 @@ void describe('removeNonRuntimeVulns', () => {
 });
 
 void describe('createMalwareDigest', () => {
+	void before(() => {
+		// Some tests rely on knowing the current date to calculate remaining days to fix.
+		// This can be thrown off when tests are run on Fridays or Weekdays due to the way "days left to fix" is calculated.
+		mock.timers.enable({ apis: ['Date'] });
+		mock.timers.setTime(new Date('2026-09-09').getMilliseconds());
+	});
+
+	void after(() => {
+		// remove the timer mocks after this suite completes
+		mock.timers.reset();
+	});
 	void it('returns undefined when the total malware count is zero', () => {
 		assert.strictEqual(
 			createMalwareDigest(team, [ownershipRecord], [result, anotherResult], 60),
@@ -1049,10 +1060,6 @@ void describe('createMalwareDigest', () => {
 	});
 
 	void it('matches the full digest message snapshot for a representative scenario', (t) => {
-		// alert_issue_date is expressed relative to "now" (via daysAgo) rather
-		// than a fixed calendar date, so the resulting "days left to fix" value
-		// -- and therefore this snapshot -- stays stable no matter which day the
-		// test suite is run on.
 		const malwareWithTwoCves: RepocopVulnerability = {
 			...recentMalware,
 			package: 'bad-package',
