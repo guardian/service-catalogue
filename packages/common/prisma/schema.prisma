@@ -1268,6 +1268,40 @@ model aws_iam_users {
   permissions_boundary Json?
 }
 
+model aws_inspector2_findings {
+  cq_sync_time                  DateTime? @map("_cq_sync_time") @db.Timestamp(6)
+  cq_source_name                String?   @map("_cq_source_name")
+  cq_id                         String    @id @map("_cq_id") @db.Uuid
+  cq_parent_id                  String?   @map("_cq_parent_id") @db.Uuid
+  request_account_id            String?
+  request_region                String?
+  arn                           String?
+  aws_account_id                String?
+  description                   String?
+  finding_arn                   String?
+  first_observed_at             DateTime? @db.Timestamp(6)
+  last_observed_at              DateTime? @db.Timestamp(6)
+  remediation                   Json?
+  resources                     Json?
+  severity                      String?
+  status                        String?
+  type                          String?
+  code_vulnerability_details    Json?
+  epss                          Json?
+  exploit_available             String?
+  exploitability_details        Json?
+  fix_available                 String?
+  inspector_score               Float?
+  inspector_score_details       Json?
+  network_reachability_details  Json?
+  package_vulnerability_details Json?
+  title                         String?
+  updated_at                    DateTime? @db.Timestamp(6)
+
+  @@index([type, status, severity, aws_account_id], map: "aws_inspector2_findings_type_status_severity_account_idx")
+  @@index([finding_arn])
+}
+
 model aws_cloudwatch_metric_alarms {
   cq_sync_time                          DateTime? @map("_cq_sync_time") @db.Timestamp(6)
   cq_source_name                        String?   @map("_cq_source_name")
