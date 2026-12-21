@@ -1,6 +1,7 @@
 import { SNSClient } from '@aws-sdk/client-sns';
 import { Anghammarad, RequestedChannel } from '@guardian/anghammarad';
 import { awsClientConfig } from 'common/aws.js';
+import { knownStatusTopics } from 'common/constants.js';
 import type { view_repo_ownership } from 'common/prisma-client/client.js';
 import {
 	anghammaradThreadKey,
@@ -141,7 +142,13 @@ async function applyProductionTopicToOneRepoAndMessageTeams(
 	const shortRepoName = removeRepoOwner(fullRepoName);
 	const { stage } = config;
 	if (stage === 'PROD') {
-		await applyTopics(shortRepoName, config.gitHubOrg, octokit, topic);
+		await applyTopics(
+			shortRepoName,
+			config.gitHubOrg,
+			octokit,
+			topic,
+			knownStatusTopics,
+		);
 	} else {
 		console.log(
 			`Would have applied the ${topic} topic to ${shortRepoName} with stack ${stackName} if stage was PROD.`,
