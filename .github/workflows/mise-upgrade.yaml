@@ -2,7 +2,7 @@ name: Mise Upgrade
 
 on:
   schedule:
-    - cron: "0 6 1 * *"
+    - cron: "0 10 1 * *"
   workflow_dispatch:
   push:
     branches:
