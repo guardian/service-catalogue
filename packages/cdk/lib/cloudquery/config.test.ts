@@ -260,6 +260,33 @@ describe('Config generation, and converting to YAML', () => {
 	`);
 	});
 
+	it('Should create a GitHub source configuration with table options', () => {
+		const config = githubSourceConfig({
+			tables: ['github_copilot_organization_user_usage_metrics'],
+			org: 'guardian',
+			tableOptions: {
+				github_copilot_organization_user_usage_metrics: {
+					since: '360 days ago',
+				},
+			},
+		});
+		expect(dump(config.spec.spec)).toMatchInlineSnapshot(`
+		"concurrency: 100
+		orgs:
+		  - guardian
+		app_auth:
+		  - org: guardian
+		    private_key_path: /usr/share/cloudquery/github-private-key
+		    app_id: \${file:/usr/share/cloudquery/github-app-id}
+		    installation_id: \${file:/usr/share/cloudquery/github-installation-id}
+		include_archived_repos: true
+		table_options:
+		  github_copilot_organization_user_usage_metrics:
+		    since: 360 days ago
+		"
+	`);
+	});
+
 	it('Should throw an error if concurrency exceeds GitHub secondary rate limits', () => {
 		expect(() => {
 			githubSourceConfig(
