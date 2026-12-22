@@ -1,0 +1,17 @@
+name: Mise Upgrade
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - nt/mise-upgrade
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  mise-upgrade:
+    uses: guardian/.github/.github/workflows/mise-upgrade.yaml@nt/mise-upgrade-workflow
