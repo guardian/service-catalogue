@@ -93,6 +93,19 @@ function getOwningRepos(
 	return resultsOwnedByTeam;
 }
 
+function formatCVEs(cves: string[]): string {
+	if (cves.length === 0) {
+		return 'no CVE provided';
+	} else if (cves.length < 5) {
+		return cves.join(', ');
+	} else {
+		// 5 or more CVEs, compact the message
+		const cveCount = 3;
+		const cvesToDisplay = cves.slice(0, cveCount);
+		return `${cvesToDisplay.join(', ')} and ${cves.length - cveCount} more`;
+	}
+}
+
 export function createHumanReadableMessage(
 	group: VulnerabilityGroup,
 	alertType: AlertType = 'general',
@@ -115,7 +128,7 @@ export function createHumanReadableMessage(
 		: group.package;
 
 	const cves = group.vulnerabilities.flatMap((vuln) => vuln.cves);
-	const cveText = cves.length > 0 ? cves.join(', ') : 'no CVE provided';
+	const cveText = formatCVEs(cves);
 
 	const patchable = group.isPatchable ? 'with a patch' : 'without a patch';
 
