@@ -724,6 +724,17 @@ void describe('createHumanReadableMessage', () => {
 			message,
 		);
 	});
+
+	void it('compacts the message when 5 or more CVEs are present', () => {
+		const vulns: RepocopVulnerability[] = Array.from({ length: 5 }, (_, i) => ({
+			...highRecentVuln(),
+			cves: [`CVE-${i + 1}`],
+		}));
+		const group = groupVulnerabilitiesByPackage(vulns)[0]!;
+		const message = createHumanReadableMessage(group, 'general');
+
+		assert.match(message, /CVE-1, CVE-2, CVE-3 and 2 more/);
+	});
 });
 
 void describe('groupVulnerabilitiesByPackage', () => {
