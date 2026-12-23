@@ -303,9 +303,110 @@ export function addCloudqueryEcsCluster(
 		},
 	];
 
-	const collectedAwsTables = individualAwsSources.flatMap(
-		(_) => _.config.spec.tables,
-	);
+	const awsOrgWideStepFunction: CloudqueryStepFunctionSources = {
+		name: 'AwsOrgWideDaily',
+		schedule: Schedule.cron({ minute: '0', hour: '2' }),
+		sources: [
+			{
+				name: 'AwsOrgWideSns',
+				description:
+					'Collecting SNS data across the organisation. Uses include monitoring alarm configuration.',
+				config: awsSourceConfigForOrganisation({
+					tables: ['aws_sns_topics'],
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+			{
+				name: 'AwsOrgWideS3',
+				description:
+					'Collecting S3 data across the organisation. Uses include identifying which account a bucket resides.',
+				config: awsSourceConfigForOrganisation({
+					tables: filterCloudQueryTables([/^aws_s3.*$/]),
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+				memoryLimitMiB: 1024,
+				cpu: 512,
+			},
+			{
+				name: 'AwsOrgWideDynamoDB',
+				description:
+					'Collecting DynamoDB data across the organisation. Uses include auditing backup configuration.',
+				config: awsSourceConfigForOrganisation({
+					tables: filterCloudQueryTables([/^aws_dynamodb.*$/]),
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+			{
+				name: 'AwsOrgWideBackup',
+				description:
+					'Collecting Backup data across the organisation. Uses include auditing backup configuration.',
+				config: awsSourceConfigForOrganisation({
+					tables: [
+						'aws_backup_protected_resources',
+						'aws_backup_vaults',
+						'aws_backup_vault_recovery_points',
+					],
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+				memoryLimitMiB: 1024,
+			},
+			{
+				name: 'AwsOrgWideRDS',
+				description:
+					'Collecting RDS data across the organisation. Uses include auditing backup configuration.',
+				config: awsSourceConfigForOrganisation({
+					tables: [
+						'aws_rds_instances',
+						'aws_rds_clusters',
+						'aws_rds_db_snapshots',
+						'aws_rds_cluster_snapshots',
+					],
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+			{
+				name: 'AwsOrgWideEc2Images',
+				description:
+					'Collecting EC2 image information. Uses include getting information for base images used in AMIgo.',
+				config: awsSourceConfigForOrganisation({
+					tables: ['aws_ec2_images'],
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+				runAsSingleton: true,
+				memoryLimitMiB: 1024,
+			},
+			{
+				name: 'AwsSSMParameters',
+				description: 'Collecting ssm parameters across the organisation.',
+				config: awsSourceConfigForOrganisation({
+					tables: ['aws_ssm_parameters'],
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+			{
+				name: 'AwsLambda',
+				description: 'Collecting lambda data across the organisation.',
+				config: awsSourceConfigForOrganisation({
+					tables: filterCloudQueryTables([/^aws_lambda_.*$/]),
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+			{
+				name: 'AwsOrgWideCertificates',
+				description:
+					'Collecting certificate data across the organisation. Uses include building SLO dashboards.',
+				config: awsSourceConfigForOrganisation({
+					tables: filterCloudQueryTables([/^aws_acm_.*$/]),
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+		],
+	};
+
+	const collectedAwsTables = [
+		...individualAwsSources,
+		...awsOrgWideStepFunction.sources,
+	].flatMap((_) => _.config.spec.tables);
 
 	const remainingAwsTables = awsTables.filter(
 		(_) => !collectedAwsTables.includes(_),
@@ -542,106 +643,6 @@ export function addCloudqueryEcsCluster(
 			},
 		},
 	];
-
-	const awsOrgWideStepFunction: CloudqueryStepFunctionSources = {
-		name: 'AwsOrgWideDaily',
-		schedule: Schedule.cron({ minute: '0', hour: '2' }),
-		sources: [
-			{
-				name: 'AwsOrgWideSns',
-				description:
-					'Collecting SNS data across the organisation. Uses include monitoring alarm configuration.',
-				config: awsSourceConfigForOrganisation({
-					tables: ['aws_sns_topics'],
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-			},
-			{
-				name: 'AwsOrgWideS3',
-				description:
-					'Collecting S3 data across the organisation. Uses include identifying which account a bucket resides.',
-				config: awsSourceConfigForOrganisation({
-					tables: filterCloudQueryTables([/^aws_s3.*$/]),
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-				memoryLimitMiB: 1024,
-				cpu: 512,
-			},
-			{
-				name: 'AwsOrgWideDynamoDB',
-				description:
-					'Collecting DynamoDB data across the organisation. Uses include auditing backup configuration.',
-				config: awsSourceConfigForOrganisation({
-					tables: filterCloudQueryTables([/^aws_dynamodb.*$/]),
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-			},
-			{
-				name: 'AwsOrgWideBackup',
-				description:
-					'Collecting Backup data across the organisation. Uses include auditing backup configuration.',
-				config: awsSourceConfigForOrganisation({
-					tables: [
-						'aws_backup_protected_resources',
-						'aws_backup_vaults',
-						'aws_backup_vault_recovery_points',
-					],
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-				memoryLimitMiB: 1024,
-			},
-			{
-				name: 'AwsOrgWideRDS',
-				description:
-					'Collecting RDS data across the organisation. Uses include auditing backup configuration.',
-				config: awsSourceConfigForOrganisation({
-					tables: [
-						'aws_rds_instances',
-						'aws_rds_clusters',
-						'aws_rds_db_snapshots',
-						'aws_rds_cluster_snapshots',
-					],
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-			},
-			{
-				name: 'AwsOrgWideEc2Images',
-				description:
-					'Collecting EC2 image information. Uses include getting information for base images used in AMIgo.',
-				config: awsSourceConfigForOrganisation({
-					tables: ['aws_ec2_images'],
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-				runAsSingleton: true,
-				memoryLimitMiB: 1024,
-			},
-			{
-				name: 'AwsSSMParameters',
-				description: 'Collecting ssm parameters across the organisation.',
-				config: awsSourceConfigForOrganisation({
-					tables: ['aws_ssm_parameters'],
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-			},
-			{
-				name: 'AwsLambda',
-				description: 'Collecting lambda data across the organisation.',
-				config: awsSourceConfigForOrganisation({
-					tables: filterCloudQueryTables([/^aws_lambda_.*$/]),
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-			},
-			{
-				name: 'AwsOrgWideCertificates',
-				description:
-					'Collecting certificate data across the organisation. Uses include building SLO dashboards.',
-				config: awsSourceConfigForOrganisation({
-					tables: filterCloudQueryTables([/^aws_acm_.*$/]),
-				}),
-				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-			},
-		],
-	};
 
 	// The bucket in which the Galaxies data lives.
 	const actionsStaticSiteBucketArn = new GuStringParameter(
