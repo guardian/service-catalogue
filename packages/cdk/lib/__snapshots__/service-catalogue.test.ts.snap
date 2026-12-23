@@ -3959,7 +3959,7 @@ spec:
             "Environment": [
               {
                 "Name": "GOMEMLIMIT",
-                "Value": "409MiB",
+                "Value": "819MiB",
               },
               {
                 "Name": "CLOUDQUERY_LOG_LEVEL",
@@ -4230,7 +4230,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsLambdaTaskDefinitionExecutionRole9469B1E9",
@@ -4238,7 +4238,7 @@ spec:
           ],
         },
         "Family": "AwsLambda",
-        "Memory": "512",
+        "Memory": "1024",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE",
@@ -5501,7 +5501,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsOrgWideBackupTaskDefinitionExecutionRole55614D8C",
@@ -5818,7 +5818,7 @@ spec:
             "Environment": [
               {
                 "Name": "GOMEMLIMIT",
-                "Value": "409MiB",
+                "Value": "819MiB",
               },
               {
                 "Name": "CLOUDQUERY_LOG_LEVEL",
@@ -6089,7 +6089,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsOrgWideCertificatesTaskDefinitionExecutionRoleA5032537",
@@ -6097,7 +6097,7 @@ spec:
           ],
         },
         "Family": "AwsOrgWideCertificates",
-        "Memory": "512",
+        "Memory": "1024",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE",
@@ -7835,7 +7835,7 @@ spec:
             "Environment": [
               {
                 "Name": "GOMEMLIMIT",
-                "Value": "409MiB",
+                "Value": "819MiB",
               },
               {
                 "Name": "CLOUDQUERY_LOG_LEVEL",
@@ -8106,7 +8106,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionExecutionRoleE7903999",
@@ -8114,7 +8114,7 @@ spec:
           ],
         },
         "Family": "AwsOrgWideDynamoDB",
-        "Memory": "512",
+        "Memory": "1024",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE",
@@ -8703,7 +8703,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsOrgWideEc2ImagesTaskDefinitionExecutionRole5C4A6434",
@@ -10564,7 +10564,7 @@ spec:
             "Environment": [
               {
                 "Name": "GOMEMLIMIT",
-                "Value": "409MiB",
+                "Value": "819MiB",
               },
               {
                 "Name": "CLOUDQUERY_LOG_LEVEL",
@@ -10835,7 +10835,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsOrgWideRDSTaskDefinitionExecutionRole22BD57E4",
@@ -10843,7 +10843,7 @@ spec:
           ],
         },
         "Family": "AwsOrgWideRDS",
-        "Memory": "512",
+        "Memory": "1024",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE",
@@ -11721,7 +11721,7 @@ spec:
             "Environment": [
               {
                 "Name": "GOMEMLIMIT",
-                "Value": "409MiB",
+                "Value": "819MiB",
               },
               {
                 "Name": "CLOUDQUERY_LOG_LEVEL",
@@ -11992,7 +11992,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsOrgWideSnsTaskDefinitionExecutionRoleB13CF6BE",
@@ -12000,7 +12000,7 @@ spec:
           ],
         },
         "Family": "AwsOrgWideSns",
-        "Memory": "512",
+        "Memory": "1024",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE",
@@ -14199,7 +14199,7 @@ spec:
             "Environment": [
               {
                 "Name": "GOMEMLIMIT",
-                "Value": "409MiB",
+                "Value": "819MiB",
               },
               {
                 "Name": "CLOUDQUERY_LOG_LEVEL",
@@ -14470,7 +14470,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsSSMParametersTaskDefinitionExecutionRole7C7189F1",
@@ -14478,7 +14478,7 @@ spec:
           ],
         },
         "Family": "AwsSSMParameters",
-        "Memory": "512",
+        "Memory": "1024",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE",
