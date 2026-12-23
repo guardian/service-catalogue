@@ -87,7 +87,7 @@ export class CloudqueryStepFunction extends StateMachine {
 						Resource: `arn:${Aws.PARTITION}:states:::ecs:runTask.sync`,
 						Parameters: {
 							Cluster: cluster.clusterArn,
-							TaskDefinition: task.family,
+							TaskDefinition: task.taskDefinitionArn,
 							LaunchType: 'FARGATE',
 							PropagateTags: 'TASK_DEFINITION',
 							NetworkConfiguration: {
