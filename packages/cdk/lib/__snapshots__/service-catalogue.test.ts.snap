@@ -49,18 +49,6 @@ exports[`The ServiceCatalogue stack matches the snapshot 1`] = `
       "Description": "Account ID of the Artifacts account. Useful as some shared resources live here.",
       "Type": "AWS::SSM::Parameter::Value<String>",
     },
-    "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aArtifactHash39F13B0D": {
-      "Description": "Artifact hash for asset "3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5a"",
-      "Type": "String",
-    },
-    "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3Bucket71B2E0DD": {
-      "Description": "S3 bucket for asset "3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5a"",
-      "Type": "String",
-    },
-    "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3VersionKey15C8D92C": {
-      "Description": "S3 key for asset version "3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5a"",
-      "Type": "String",
-    },
     "DistributionBucketName": {
       "Default": "/account/services/artifact.bucket",
       "Description": "SSM parameter containing the S3 bucket name holding distribution artifacts",
@@ -95,100 +83,6 @@ exports[`The ServiceCatalogue stack matches the snapshot 1`] = `
     },
   },
   "Resources": {
-    "AWSCDKCfnUtilsProviderCustomResourceProviderHandlerCF82AA57": {
-      "DependsOn": [
-        "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867",
-      ],
-      "Properties": {
-        "Code": {
-          "S3Bucket": {
-            "Ref": "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3Bucket71B2E0DD",
-          },
-          "S3Key": {
-            "Fn::Join": [
-              "",
-              [
-                {
-                  "Fn::Select": [
-                    0,
-                    {
-                      "Fn::Split": [
-                        "||",
-                        {
-                          "Ref": "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3VersionKey15C8D92C",
-                        },
-                      ],
-                    },
-                  ],
-                },
-                {
-                  "Fn::Select": [
-                    1,
-                    {
-                      "Fn::Split": [
-                        "||",
-                        {
-                          "Ref": "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3VersionKey15C8D92C",
-                        },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            ],
-          },
-        },
-        "Handler": "__entrypoint__.handler",
-        "MemorySize": 128,
-        "Role": {
-          "Fn::GetAtt": [
-            "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867",
-            "Arn",
-          ],
-        },
-        "Runtime": "nodejs24.x",
-        "Timeout": 900,
-      },
-      "Type": "AWS::Lambda::Function",
-    },
-    "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867": {
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Statement": [
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "lambda.amazonaws.com",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "ManagedPolicyArns": [
-          {
-            "Fn::Sub": "arn:\${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Role",
-    },
-    "CdkJsonStringifyRefPrivateSubnetsE6DF829A": {
-      "DeletionPolicy": "Delete",
-      "Properties": {
-        "ServiceToken": {
-          "Fn::GetAtt": [
-            "AWSCDKCfnUtilsProviderCustomResourceProviderHandlerCF82AA57",
-            "Arn",
-          ],
-        },
-        "Value": {
-          "Ref": "PrivateSubnets",
-        },
-      },
-      "Type": "Custom::AWSCDKCfnJsonStringify",
-      "UpdateReplacePolicy": "Delete",
-    },
     "CloudquerySourceAmigoBakePackagesScheduledEventRule3FDBCEB5": {
       "Properties": {
         "ScheduleExpression": "cron(0 3 * * ? *)",
@@ -27014,7 +26908,7 @@ spec:
           "Fn::Join": [
             "",
             [
-              "{"StartAt":"AwsOrgWideSns","States":{"AwsOrgWideSns":{"Next":"AwsOrgWideS3","Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideSns","Next":"AwsOrgWideS3"}],"Type":"Task","ResultPath":null,"Resource":"arn:",
+              "{"StartAt":"AwsOrgWideSns","States":{"AwsOrgWideSns":{"Next":"AwsOrgWideS3","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -27025,21 +26919,23 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideSns","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets":",
+              "","TaskDefinition":"AwsOrgWideSns","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
-                "Fn::GetAtt": [
-                  "CdkJsonStringifyRefPrivateSubnetsE6DF829A",
-                  "Value",
+                "Fn::Join": [
+                  ",",
+                  {
+                    "Ref": "PrivateSubnets",
+                  },
                 ],
               },
-              ","SecurityGroups":["",
+              "', ',')","SecurityGroups":["",
               {
                 "Fn::GetAtt": [
                   "PostgresAccessSecurityGroupServicecatalogue03C78F14",
                   "GroupId",
                 ],
               },
-              ""]}},"PropagateTags":"TASK_DEFINITION","LaunchType":"FARGATE"}},"AwsOrgWideS3":{"Next":"AwsOrgWideDynamoDB","Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideS3","Next":"AwsOrgWideDynamoDB"}],"Type":"Task","ResultPath":null,"Resource":"arn:",
+              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideSns","Next":"AwsOrgWideS3"}]},"AwsOrgWideS3":{"Next":"AwsOrgWideDynamoDB","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -27050,21 +26946,23 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideS3","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets":",
+              "","TaskDefinition":"AwsOrgWideS3","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
-                "Fn::GetAtt": [
-                  "CdkJsonStringifyRefPrivateSubnetsE6DF829A",
-                  "Value",
+                "Fn::Join": [
+                  ",",
+                  {
+                    "Ref": "PrivateSubnets",
+                  },
                 ],
               },
-              ","SecurityGroups":["",
+              "', ',')","SecurityGroups":["",
               {
                 "Fn::GetAtt": [
                   "PostgresAccessSecurityGroupServicecatalogue03C78F14",
                   "GroupId",
                 ],
               },
-              ""]}},"PropagateTags":"TASK_DEFINITION","LaunchType":"FARGATE"}},"AwsOrgWideDynamoDB":{"Next":"Check outcome","Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideDynamoDB","Next":"Check outcome"}],"Type":"Task","ResultPath":null,"Resource":"arn:",
+              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideS3","Next":"AwsOrgWideDynamoDB"}]},"AwsOrgWideDynamoDB":{"Next":"Check outcome","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -27075,21 +26973,23 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideDynamoDB","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets":",
+              "","TaskDefinition":"AwsOrgWideDynamoDB","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
-                "Fn::GetAtt": [
-                  "CdkJsonStringifyRefPrivateSubnetsE6DF829A",
-                  "Value",
+                "Fn::Join": [
+                  ",",
+                  {
+                    "Ref": "PrivateSubnets",
+                  },
                 ],
               },
-              ","SecurityGroups":["",
+              "', ',')","SecurityGroups":["",
               {
                 "Fn::GetAtt": [
                   "PostgresAccessSecurityGroupServicecatalogue03C78F14",
                   "GroupId",
                 ],
               },
-              ""]}},"PropagateTags":"TASK_DEFINITION","LaunchType":"FARGATE"}},"Check outcome":{"Type":"Choice","Choices":[{"Variable":"$.errors","IsPresent":true,"Next":"One or more tasks failed"}],"Default":"All tasks succeeded"},"All tasks succeeded":{"Type":"Succeed"},"One or more tasks failed":{"Type":"Fail"}}}",
+              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideDynamoDB","Next":"Check outcome"}]},"Check outcome":{"Type":"Choice","Choices":[{"Variable":"$.errors","IsPresent":true,"Next":"One or more tasks failed"}],"Default":"All tasks succeeded"},"All tasks succeeded":{"Type":"Succeed"},"One or more tasks failed":{"Type":"Fail"}}}",
             ],
           ],
         },
@@ -27178,120 +27078,16 @@ spec:
                   [
                     "arn:",
                     {
-                      "Fn::Select": [
-                        1,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-                            },
-                          ],
-                        },
-                      ],
+                      "Ref": "AWS::Partition",
                     },
-                    ":",
+                    ":ecs:eu-west-1:",
                     {
-                      "Fn::Select": [
-                        2,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-                            },
-                          ],
-                        },
-                      ],
+                      "Ref": "AWS::AccountId",
                     },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        3,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        4,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        0,
-                        {
-                          "Fn::Split": [
-                            "/",
-                            {
-                              "Fn::Select": [
-                                5,
-                                {
-                                  "Fn::Split": [
-                                    ":",
-                                    {
-                                      "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-                                    },
-                                  ],
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    "/",
-                    {
-                      "Fn::Select": [
-                        1,
-                        {
-                          "Fn::Split": [
-                            "/",
-                            {
-                              "Fn::Select": [
-                                5,
-                                {
-                                  "Fn::Split": [
-                                    ":",
-                                    {
-                                      "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-                                    },
-                                  ],
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":*",
+                    ":task-definition/AwsOrgWideSns:*",
                   ],
                 ],
               },
-            },
-            {
-              "Action": [
-                "ecs:StopTask",
-                "ecs:DescribeTasks",
-              ],
-              "Effect": "Allow",
-              "Resource": "*",
             },
             {
               "Action": "iam:PassRole",
@@ -27312,11 +27108,7 @@ spec:
               ],
             },
             {
-              "Action": [
-                "events:PutTargets",
-                "events:PutRule",
-                "events:DescribeRule",
-              ],
+              "Action": "ecs:RunTask",
               "Effect": "Allow",
               "Resource": {
                 "Fn::Join": [
@@ -27326,127 +27118,11 @@ spec:
                     {
                       "Ref": "AWS::Partition",
                     },
-                    ":events:eu-west-1:",
+                    ":ecs:eu-west-1:",
                     {
                       "Ref": "AWS::AccountId",
                     },
-                    ":rule/StepFunctionsGetEventsForECSTaskRule",
-                  ],
-                ],
-              },
-            },
-            {
-              "Action": "ecs:RunTask",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Fn::Select": [
-                        1,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        2,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        3,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        4,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        0,
-                        {
-                          "Fn::Split": [
-                            "/",
-                            {
-                              "Fn::Select": [
-                                5,
-                                {
-                                  "Fn::Split": [
-                                    ":",
-                                    {
-                                      "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-                                    },
-                                  ],
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    "/",
-                    {
-                      "Fn::Select": [
-                        1,
-                        {
-                          "Fn::Split": [
-                            "/",
-                            {
-                              "Fn::Select": [
-                                5,
-                                {
-                                  "Fn::Split": [
-                                    ":",
-                                    {
-                                      "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-                                    },
-                                  ],
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":*",
+                    ":task-definition/AwsOrgWideS3:*",
                   ],
                 ],
               },
@@ -27478,109 +27154,13 @@ spec:
                   [
                     "arn:",
                     {
-                      "Fn::Select": [
-                        1,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-                            },
-                          ],
-                        },
-                      ],
+                      "Ref": "AWS::Partition",
                     },
-                    ":",
+                    ":ecs:eu-west-1:",
                     {
-                      "Fn::Select": [
-                        2,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-                            },
-                          ],
-                        },
-                      ],
+                      "Ref": "AWS::AccountId",
                     },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        3,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        4,
-                        {
-                          "Fn::Split": [
-                            ":",
-                            {
-                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":",
-                    {
-                      "Fn::Select": [
-                        0,
-                        {
-                          "Fn::Split": [
-                            "/",
-                            {
-                              "Fn::Select": [
-                                5,
-                                {
-                                  "Fn::Split": [
-                                    ":",
-                                    {
-                                      "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-                                    },
-                                  ],
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    "/",
-                    {
-                      "Fn::Select": [
-                        1,
-                        {
-                          "Fn::Split": [
-                            "/",
-                            {
-                              "Fn::Select": [
-                                5,
-                                {
-                                  "Fn::Split": [
-                                    ":",
-                                    {
-                                      "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-                                    },
-                                  ],
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      ],
-                    },
-                    ":*",
+                    ":task-definition/AwsOrgWideDynamoDB:*",
                   ],
                 ],
               },
@@ -27602,6 +27182,38 @@ spec:
                   ],
                 },
               ],
+            },
+            {
+              "Action": [
+                "ecs:StopTask",
+                "ecs:DescribeTasks",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "events:PutTargets",
+                "events:PutRule",
+                "events:DescribeRule",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":events:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":rule/StepFunctionsGetEventsForECSTaskRule",
+                  ],
+                ],
+              },
             },
           ],
           "Version": "2012-10-17",
