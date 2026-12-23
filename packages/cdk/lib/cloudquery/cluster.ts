@@ -13,8 +13,14 @@ import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import type { Secret as SecretsManager } from 'aws-cdk-lib/aws-secretsmanager';
 import type { CloudQuerySourceConfig } from './config';
 import { CloudqueryWriteMode } from './config';
+import { scheduleFrequencyMs } from './schedule';
+import { CloudqueryStepFunction } from './step-function';
 import type { CloudqueryTaskProps } from './task';
-import { CloudqueryTask, ScheduledCloudqueryTask } from './task';
+import {
+	addTableFrequencyContainer,
+	CloudqueryTask,
+	ScheduledCloudqueryTask,
+} from './task';
 
 export interface CloudquerySource {
 	/**
@@ -109,6 +115,24 @@ export interface CloudquerySource {
 	writeMode?: CloudqueryWriteMode;
 }
 
+export interface CloudqueryStepFunctionSources {
+	/**
+	 * The name of the state machine.
+	 */
+	name: string;
+
+	/**
+	 * When to start the state machine. Also determines the table collection frequency.
+	 */
+	schedule: Schedule;
+
+	/**
+	 * Sources to collect in order, one at a time.
+	 * Their individual schedules are ignored; each remains a task that can be run on its own.
+	 */
+	sources: Array<Omit<CloudquerySource, 'schedule'>>;
+}
+
 interface CloudqueryClusterProps extends AppIdentity {
 	/**
 	 * The VPC to create the cluster in.
@@ -129,6 +153,11 @@ interface CloudqueryClusterProps extends AppIdentity {
 	 * Which tables to collect at a frequency other than once a day.
 	 */
 	sources: CloudquerySource[];
+
+	/**
+	 * Groups of sources that are run sequentially by a Step Function.
+	 */
+	stepFunctions?: CloudqueryStepFunctionSources[];
 
 	loggingStreamName: string;
 
@@ -163,64 +192,91 @@ export class CloudqueryCluster extends Cluster {
 			db,
 			dbAccess,
 			sources,
+			stepFunctions = [],
 			loggingStreamName,
 			logShippingPolicy,
 			cloudqueryApiKey,
 			enableCloudquerySchedules,
 		} = props;
 
-		sources.forEach(
-			({
-				name,
-				schedule,
-				config,
-				managedPolicies = [],
-				policies = [],
-				secrets,
-				additionalCommands,
-				memoryLimitMiB,
-				cpu,
-				additionalSecurityGroups,
-				runAsSingleton = false,
-				dockerDistributedPluginImage,
-				writeMode = CloudqueryWriteMode.OverwriteDeleteStale,
-			}) => {
-				const taskId = `CloudquerySource-${name}`;
+		const taskPropsFor = ({
+			name,
+			config,
+			managedPolicies = [],
+			policies = [],
+			secrets,
+			additionalCommands,
+			memoryLimitMiB,
+			cpu,
+			runAsSingleton = false,
+			dockerDistributedPluginImage,
+			writeMode = CloudqueryWriteMode.OverwriteDeleteStale,
+		}: Omit<CloudquerySource, 'schedule'>): CloudqueryTaskProps => ({
+			app,
+			cluster: this,
+			db,
+			loggingStreamName,
+			name,
+			managedPolicies,
+			policies: [logShippingPolicy, ...policies],
+			sourceConfig: config,
+			secrets,
+			additionalCommands,
+			memoryLimitMiB,
+			cpu,
+			runAsSingleton,
+			cloudQueryApiKey: Secret.fromSecretsManager(cloudqueryApiKey, 'api-key'),
+			dockerDistributedPluginImage,
+			writeMode,
+		});
 
-				const taskProps: CloudqueryTaskProps = {
-					app,
-					cluster: this,
+		sources.forEach((source) => {
+			const { name, schedule, additionalSecurityGroups } = source;
+			const taskId = `CloudquerySource-${name}`;
+			const taskProps = taskPropsFor(source);
+
+			if (schedule) {
+				return new ScheduledCloudqueryTask(scope, taskId, {
+					...taskProps,
+					dbAccess,
+					enabled: enableCloudquerySchedules,
+					schedule,
+					additionalSecurityGroups,
+				});
+			} else {
+				return new CloudqueryTask(scope, taskId, taskProps);
+			}
+		});
+
+		stepFunctions.forEach(({ name, schedule, sources: groupSources }) => {
+			const frequency = scheduleFrequencyMs(schedule);
+
+			const tasks = groupSources.map((source) => {
+				const taskId = `CloudquerySource-${source.name}`;
+				const task = new CloudqueryTask(scope, taskId, taskPropsFor(source));
+
+				addTableFrequencyContainer(scope, taskId, task, {
 					db,
-					loggingStreamName,
-					name,
-					managedPolicies,
-					policies: [logShippingPolicy, ...policies],
-					sourceConfig: config,
-					secrets,
-					additionalCommands,
-					memoryLimitMiB,
-					cpu,
-					runAsSingleton,
-					cloudQueryApiKey: Secret.fromSecretsManager(
-						cloudqueryApiKey,
-						'api-key',
-					),
-					dockerDistributedPluginImage,
-					writeMode,
-				};
+					app,
+					name: source.name,
+					tables: source.config.spec.tables,
+					frequency,
+				});
 
-				if (schedule) {
-					return new ScheduledCloudqueryTask(scope, taskId, {
-						...taskProps,
-						dbAccess,
-						enabled: enableCloudquerySchedules,
-						schedule,
-						additionalSecurityGroups,
-					});
-				} else {
-					return new CloudqueryTask(scope, taskId, taskProps);
-				}
-			},
-		);
+				return task;
+			});
+
+			new CloudqueryStepFunction(scope, `CloudqueryStepFunction-${name}`, {
+				name,
+				cluster: this,
+				tasks,
+				schedule,
+				enabled: enableCloudquerySchedules,
+				dbAccess,
+				additionalSecurityGroups: groupSources.flatMap(
+					(source) => source.additionalSecurityGroups ?? [],
+				),
+			});
+		});
 	}
 }
