@@ -18,7 +18,10 @@ import {
 import { awsTables } from 'cloudquery-tables/aws';
 import { fastlyTables } from 'cloudquery-tables/fastly';
 import { githubLanguagesTables } from 'cloudquery-tables/github';
-import type { CloudquerySource } from './cluster';
+import type {
+	CloudquerySource,
+	CloudqueryStepFunctionSources,
+} from './cluster';
 import { CloudqueryCluster } from './cluster';
 import {
 	amigoBakePackagesConfig,
@@ -290,36 +293,6 @@ export function addCloudqueryEcsCluster(
 					'aws_cloudwatch_composite_alarms',
 					'aws_cloudwatch_log_alarms',
 				],
-			}),
-			policies: [listOrgsPolicy, cloudqueryAccess('*')],
-		},
-		{
-			name: 'AwsOrgWideSns',
-			description:
-				'Collecting SNS data across the organisation. Uses include monitoring alarm configuration.',
-			schedule: Schedule.cron({ minute: '0', hour: '3' }),
-			config: awsSourceConfigForOrganisation({
-				tables: ['aws_sns_topics'],
-			}),
-			policies: [listOrgsPolicy, cloudqueryAccess('*')],
-		},
-		{
-			name: 'AwsOrgWideS3',
-			description:
-				'Collecting S3 data across the organisation. Uses include identifying which account a bucket resides.',
-			schedule: Schedule.cron({ minute: '0', hour: '4' }),
-			config: awsSourceConfigForOrganisation({
-				tables: filterCloudQueryTables([/^aws_s3.*$/]),
-			}),
-			policies: [listOrgsPolicy, cloudqueryAccess('*')],
-		},
-		{
-			name: 'AwsOrgWideDynamoDB',
-			description:
-				'Collecting DynamoDB data across the organisation. Uses include auditing backup configuration.',
-			schedule: Schedule.cron({ minute: '0', hour: '5' }),
-			config: awsSourceConfigForOrganisation({
-				tables: filterCloudQueryTables([/^aws_dynamodb.*$/]),
 			}),
 			policies: [listOrgsPolicy, cloudqueryAccess('*')],
 		},
@@ -640,6 +613,40 @@ export function addCloudqueryEcsCluster(
 		},
 	];
 
+	const awsOrgWideStepFunction: CloudqueryStepFunctionSources = {
+		name: 'AwsOrgWide',
+		schedule: Schedule.cron({ minute: '0', hour: '3' }),
+		sources: [
+			{
+				name: 'AwsOrgWideSns',
+				description:
+					'Collecting SNS data across the organisation. Uses include monitoring alarm configuration.',
+				config: awsSourceConfigForOrganisation({
+					tables: ['aws_sns_topics'],
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+			{
+				name: 'AwsOrgWideS3',
+				description:
+					'Collecting S3 data across the organisation. Uses include identifying which account a bucket resides.',
+				config: awsSourceConfigForOrganisation({
+					tables: filterCloudQueryTables([/^aws_s3.*$/]),
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+			{
+				name: 'AwsOrgWideDynamoDB',
+				description:
+					'Collecting DynamoDB data across the organisation. Uses include auditing backup configuration.',
+				config: awsSourceConfigForOrganisation({
+					tables: filterCloudQueryTables([/^aws_dynamodb.*$/]),
+				}),
+				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+			},
+		],
+	};
+
 	// The bucket in which the Galaxies data lives.
 	const actionsStaticSiteBucketArn = new GuStringParameter(
 		scope,
@@ -800,6 +807,7 @@ export function addCloudqueryEcsCluster(
 		dbAccess,
 		loggingStreamName,
 		logShippingPolicy,
+		stepFunctions: [awsOrgWideStepFunction],
 		sources: [
 			...individualAwsSources,
 			remainingAwsSources,
