@@ -170,6 +170,26 @@ export class CloudqueryStepFunction extends StateMachine {
 			}),
 		);
 
+		this.addToRolePolicy(
+			new PolicyStatement({
+				effect: Effect.ALLOW,
+				actions: ['ecs:TagResource'],
+				resources: [
+					Arn.format(
+						{
+							service: 'ecs',
+							resource: 'task',
+							resourceName: `${cluster.clusterName}/*`,
+						},
+						scope,
+					),
+				],
+				conditions: {
+					StringEquals: { 'ecs:CreateAction': 'RunTask' },
+				},
+			}),
+		);
+
 		// Required to wait for the task to complete, see https://docs.aws.amazon.com/step-functions/latest/dg/ecs-iam.html
 		this.addToRolePolicy(
 			new PolicyStatement({
