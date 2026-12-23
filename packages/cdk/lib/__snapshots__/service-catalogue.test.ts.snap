@@ -25712,7 +25712,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideSns","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25739,7 +25743,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideS3","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25766,7 +25774,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideDynamoDB","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25793,7 +25805,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideBackup","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsOrgWideBackupTaskDefinition91A7A518",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25820,7 +25836,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideRDS","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsOrgWideRDSTaskDefinitionB16F3CC7",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25847,7 +25867,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideEc2Images","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsOrgWideEc2ImagesTaskDefinition10C34618",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25874,7 +25898,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsSSMParameters","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsSSMParametersTaskDefinitionD2F49BC2",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25901,7 +25929,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsLambda","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsLambdaTaskDefinitionD9609861",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -25928,7 +25960,11 @@ spec:
                   "Arn",
                 ],
               },
-              "","TaskDefinition":"AwsOrgWideCertificates","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceAwsOrgWideCertificatesTaskDefinitionD275457C",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
               {
                 "Fn::Join": [
                   ",",
@@ -26435,6 +26471,35 @@ spec:
               ],
               "Effect": "Allow",
               "Resource": "*",
+            },
+            {
+              "Action": "ecs:TagResource",
+              "Condition": {
+                "StringEquals": {
+                  "ecs:CreateAction": "RunTask",
+                },
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":ecs:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":task/",
+                    {
+                      "Ref": "servicecatalogueCluster5FC34DC5",
+                    },
+                    "/*",
+                  ],
+                ],
+              },
             },
             {
               "Action": [
