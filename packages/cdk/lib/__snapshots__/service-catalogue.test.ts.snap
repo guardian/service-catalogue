@@ -49,6 +49,18 @@ exports[`The ServiceCatalogue stack matches the snapshot 1`] = `
       "Description": "Account ID of the Artifacts account. Useful as some shared resources live here.",
       "Type": "AWS::SSM::Parameter::Value<String>",
     },
+    "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aArtifactHash39F13B0D": {
+      "Description": "Artifact hash for asset "3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5a"",
+      "Type": "String",
+    },
+    "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3Bucket71B2E0DD": {
+      "Description": "S3 bucket for asset "3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5a"",
+      "Type": "String",
+    },
+    "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3VersionKey15C8D92C": {
+      "Description": "S3 key for asset version "3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5a"",
+      "Type": "String",
+    },
     "DistributionBucketName": {
       "Default": "/account/services/artifact.bucket",
       "Description": "SSM parameter containing the S3 bucket name holding distribution artifacts",
@@ -83,6 +95,100 @@ exports[`The ServiceCatalogue stack matches the snapshot 1`] = `
     },
   },
   "Resources": {
+    "AWSCDKCfnUtilsProviderCustomResourceProviderHandlerCF82AA57": {
+      "DependsOn": [
+        "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Ref": "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3Bucket71B2E0DD",
+          },
+          "S3Key": {
+            "Fn::Join": [
+              "",
+              [
+                {
+                  "Fn::Select": [
+                    0,
+                    {
+                      "Fn::Split": [
+                        "||",
+                        {
+                          "Ref": "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3VersionKey15C8D92C",
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  "Fn::Select": [
+                    1,
+                    {
+                      "Fn::Split": [
+                        "||",
+                        {
+                          "Ref": "AssetParameters3fc3a788e8730811e7ec758fb84134e1e24877f8248901484d1e046dee803b5aS3VersionKey15C8D92C",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            ],
+          },
+        },
+        "Handler": "__entrypoint__.handler",
+        "MemorySize": 128,
+        "Role": {
+          "Fn::GetAtt": [
+            "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs24.x",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:\${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CdkJsonStringifyRefPrivateSubnetsE6DF829A": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "AWSCDKCfnUtilsProviderCustomResourceProviderHandlerCF82AA57",
+            "Arn",
+          ],
+        },
+        "Value": {
+          "Ref": "PrivateSubnets",
+        },
+      },
+      "Type": "Custom::AWSCDKCfnJsonStringify",
+      "UpdateReplacePolicy": "Delete",
+    },
     "CloudquerySourceAmigoBakePackagesScheduledEventRule3FDBCEB5": {
       "Properties": {
         "ScheduleExpression": "cron(0 3 * * ? *)",
@@ -8334,77 +8440,6 @@ spec:
       },
       "Type": "AWS::IAM::Policy",
     },
-    "CloudquerySourceAwsOrgWideDynamoDBScheduledEventRule3C36042D": {
-      "Properties": {
-        "ScheduleExpression": "cron(0 5 * * ? *)",
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "servicecatalogueCluster5FC34DC5",
-                "Arn",
-              ],
-            },
-            "EcsParameters": {
-              "LaunchType": "FARGATE",
-              "NetworkConfiguration": {
-                "AwsVpcConfiguration": {
-                  "AssignPublicIp": "DISABLED",
-                  "SecurityGroups": [
-                    {
-                      "Fn::GetAtt": [
-                        "PostgresAccessSecurityGroupServicecatalogue03C78F14",
-                        "GroupId",
-                      ],
-                    },
-                  ],
-                  "Subnets": {
-                    "Ref": "PrivateSubnets",
-                  },
-                },
-              },
-              "PropagateTags": "TASK_DEFINITION",
-              "TaskCount": 1,
-              "TaskDefinitionArn": {
-                "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-              },
-            },
-            "Id": "Target0",
-            "Input": "{}",
-            "RoleArn": {
-              "Fn::GetAtt": [
-                "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionEventsRoleA777C8FA",
-                "Arn",
-              ],
-            },
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
     "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16": {
       "Properties": {
         "ContainerDefinitions": [
@@ -8833,122 +8868,6 @@ spec:
       },
       "Type": "AWS::Logs::LogGroup",
       "UpdateReplacePolicy": "Retain",
-    },
-    "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionEventsRoleA777C8FA": {
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Statement": [
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "events.amazonaws.com",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Name",
-            "Value": "AwsOrgWideDynamoDB",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Role",
-    },
-    "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionEventsRoleDefaultPolicyAA01E9CA": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "ecs:RunTask",
-              "Condition": {
-                "ArnEquals": {
-                  "ecs:cluster": {
-                    "Fn::GetAtt": [
-                      "servicecatalogueCluster5FC34DC5",
-                      "Arn",
-                    ],
-                  },
-                },
-              },
-              "Effect": "Allow",
-              "Resource": {
-                "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-              },
-            },
-            {
-              "Action": "ecs:TagResource",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":ecs:eu-west-1:*:task/",
-                    {
-                      "Ref": "servicecatalogueCluster5FC34DC5",
-                    },
-                    "/*",
-                  ],
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionExecutionRoleE7903999",
-                  "Arn",
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "servicecataloguePRODtaskAwsOrgWideDynamoDB9287D5A3",
-                  "Arn",
-                ],
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionEventsRoleDefaultPolicyAA01E9CA",
-        "Roles": [
-          {
-            "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionEventsRoleA777C8FA",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
     },
     "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionExecutionRoleDefaultPolicy5027618D": {
       "Properties": {
@@ -12183,77 +12102,6 @@ spec:
       },
       "Type": "AWS::IAM::Policy",
     },
-    "CloudquerySourceAwsOrgWideS3ScheduledEventRule06193C1C": {
-      "Properties": {
-        "ScheduleExpression": "cron(0 4 * * ? *)",
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "servicecatalogueCluster5FC34DC5",
-                "Arn",
-              ],
-            },
-            "EcsParameters": {
-              "LaunchType": "FARGATE",
-              "NetworkConfiguration": {
-                "AwsVpcConfiguration": {
-                  "AssignPublicIp": "DISABLED",
-                  "SecurityGroups": [
-                    {
-                      "Fn::GetAtt": [
-                        "PostgresAccessSecurityGroupServicecatalogue03C78F14",
-                        "GroupId",
-                      ],
-                    },
-                  ],
-                  "Subnets": {
-                    "Ref": "PrivateSubnets",
-                  },
-                },
-              },
-              "PropagateTags": "TASK_DEFINITION",
-              "TaskCount": 1,
-              "TaskDefinitionArn": {
-                "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-              },
-            },
-            "Id": "Target0",
-            "Input": "{}",
-            "RoleArn": {
-              "Fn::GetAtt": [
-                "CloudquerySourceAwsOrgWideS3TaskDefinitionEventsRoleA4289298",
-                "Arn",
-              ],
-            },
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
     "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748": {
       "Properties": {
         "ContainerDefinitions": [
@@ -12693,122 +12541,6 @@ spec:
       "Type": "AWS::Logs::LogGroup",
       "UpdateReplacePolicy": "Retain",
     },
-    "CloudquerySourceAwsOrgWideS3TaskDefinitionEventsRoleA4289298": {
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Statement": [
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "events.amazonaws.com",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Name",
-            "Value": "AwsOrgWideS3",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Role",
-    },
-    "CloudquerySourceAwsOrgWideS3TaskDefinitionEventsRoleDefaultPolicy151FBFA4": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "ecs:RunTask",
-              "Condition": {
-                "ArnEquals": {
-                  "ecs:cluster": {
-                    "Fn::GetAtt": [
-                      "servicecatalogueCluster5FC34DC5",
-                      "Arn",
-                    ],
-                  },
-                },
-              },
-              "Effect": "Allow",
-              "Resource": {
-                "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-              },
-            },
-            {
-              "Action": "ecs:TagResource",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":ecs:eu-west-1:*:task/",
-                    {
-                      "Ref": "servicecatalogueCluster5FC34DC5",
-                    },
-                    "/*",
-                  ],
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "CloudquerySourceAwsOrgWideS3TaskDefinitionExecutionRoleFDE66B47",
-                  "Arn",
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "servicecataloguePRODtaskAwsOrgWideS30E844CCC",
-                  "Arn",
-                ],
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "CloudquerySourceAwsOrgWideS3TaskDefinitionEventsRoleDefaultPolicy151FBFA4",
-        "Roles": [
-          {
-            "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionEventsRoleA4289298",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
-    },
     "CloudquerySourceAwsOrgWideS3TaskDefinitionExecutionRoleDefaultPolicyE82AC40F": {
       "Properties": {
         "PolicyDocument": {
@@ -12938,77 +12670,6 @@ spec:
         ],
       },
       "Type": "AWS::IAM::Role",
-    },
-    "CloudquerySourceAwsOrgWideSnsScheduledEventRule3289CB65": {
-      "Properties": {
-        "ScheduleExpression": "cron(0 3 * * ? *)",
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "servicecatalogueCluster5FC34DC5",
-                "Arn",
-              ],
-            },
-            "EcsParameters": {
-              "LaunchType": "FARGATE",
-              "NetworkConfiguration": {
-                "AwsVpcConfiguration": {
-                  "AssignPublicIp": "DISABLED",
-                  "SecurityGroups": [
-                    {
-                      "Fn::GetAtt": [
-                        "PostgresAccessSecurityGroupServicecatalogue03C78F14",
-                        "GroupId",
-                      ],
-                    },
-                  ],
-                  "Subnets": {
-                    "Ref": "PrivateSubnets",
-                  },
-                },
-              },
-              "PropagateTags": "TASK_DEFINITION",
-              "TaskCount": 1,
-              "TaskDefinitionArn": {
-                "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-              },
-            },
-            "Id": "Target0",
-            "Input": "{}",
-            "RoleArn": {
-              "Fn::GetAtt": [
-                "CloudquerySourceAwsOrgWideSnsTaskDefinitionEventsRoleE97B4DB0",
-                "Arn",
-              ],
-            },
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
     },
     "CloudquerySourceAwsOrgWideSnsTaskDefinitionCloudquerySourceAwsOrgWideSnsFirelensLogGroupA37ABD31": {
       "DeletionPolicy": "Retain",
@@ -13433,122 +13094,6 @@ spec:
         ],
       },
       "Type": "AWS::ECS::TaskDefinition",
-    },
-    "CloudquerySourceAwsOrgWideSnsTaskDefinitionEventsRoleDefaultPolicyB9E23161": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "ecs:RunTask",
-              "Condition": {
-                "ArnEquals": {
-                  "ecs:cluster": {
-                    "Fn::GetAtt": [
-                      "servicecatalogueCluster5FC34DC5",
-                      "Arn",
-                    ],
-                  },
-                },
-              },
-              "Effect": "Allow",
-              "Resource": {
-                "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-              },
-            },
-            {
-              "Action": "ecs:TagResource",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":ecs:eu-west-1:*:task/",
-                    {
-                      "Ref": "servicecatalogueCluster5FC34DC5",
-                    },
-                    "/*",
-                  ],
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "CloudquerySourceAwsOrgWideSnsTaskDefinitionExecutionRoleB13CF6BE",
-                  "Arn",
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "servicecataloguePRODtaskAwsOrgWideSns74594884",
-                  "Arn",
-                ],
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "CloudquerySourceAwsOrgWideSnsTaskDefinitionEventsRoleDefaultPolicyB9E23161",
-        "Roles": [
-          {
-            "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionEventsRoleE97B4DB0",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
-    },
-    "CloudquerySourceAwsOrgWideSnsTaskDefinitionEventsRoleE97B4DB0": {
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Statement": [
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "events.amazonaws.com",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Name",
-            "Value": "AwsOrgWideSns",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Role",
     },
     "CloudquerySourceAwsOrgWideSnsTaskDefinitionExecutionRoleB13CF6BE": {
       "Properties": {
@@ -14164,6 +13709,12 @@ spec:
     - aws_docdb_event_subscriptions
     - aws_docdb_events
     - aws_docdb_subnet_groups
+    - aws_dynamodb_backups
+    - aws_dynamodb_exports
+    - aws_dynamodb_table_continuous_backups
+    - aws_dynamodb_table_resource_policies
+    - aws_dynamodb_tables
+    - aws_dynamodbstreams_streams
     - aws_ebs_default_kms_key_ids
     - aws_ebs_encryption_by_defaults
     - aws_ec2_account_attributes
@@ -14354,6 +13905,22 @@ spec:
     - aws_route53resolver_resolver_endpoints
     - aws_route53resolver_resolver_rule_associations
     - aws_route53resolver_resolver_rules
+    - aws_s3_access_points
+    - aws_s3_accounts
+    - aws_s3_bucket_cors_rules
+    - aws_s3_bucket_encryption_rules
+    - aws_s3_bucket_grants
+    - aws_s3_bucket_lifecycles
+    - aws_s3_bucket_loggings
+    - aws_s3_bucket_notification_configurations
+    - aws_s3_bucket_object_lock_configurations
+    - aws_s3_bucket_ownership_controls
+    - aws_s3_bucket_policies
+    - aws_s3_bucket_public_access_blocks
+    - aws_s3_bucket_replications
+    - aws_s3_bucket_versionings
+    - aws_s3_bucket_websites
+    - aws_s3_buckets
     - aws_sagemaker_endpoint_configurations
     - aws_sagemaker_endpoints
     - aws_sagemaker_models
@@ -14370,6 +13937,7 @@ spec:
     - aws_ses_identities
     - aws_ses_templates
     - aws_sns_subscriptions
+    - aws_sns_topics
     - aws_sqs_queues
     - aws_ssm_associations
     - aws_ssm_compliance_summary_items
@@ -14648,7 +14216,7 @@ spec:
             "Command": [
               "/bin/sh",
               "-c",
-              "psql -c "INSERT INTO cloudquery_table_frequency VALUES ('aws_account_alternate_contacts', 604800000),('aws_account_contacts', 604800000),('aws_amplify_apps', 604800000),('aws_apigateway_api_keys', 604800000),('aws_apigateway_client_certificates', 604800000),('aws_apigateway_domain_name_base_path_mappings', 604800000),('aws_apigateway_domain_names', 604800000),('aws_apigateway_rest_api_authorizers', 604800000),('aws_apigateway_rest_api_deployments', 604800000),('aws_apigateway_rest_api_documentation_parts', 604800000),('aws_apigateway_rest_api_documentation_versions', 604800000),('aws_apigateway_rest_api_gateway_responses', 604800000),('aws_apigateway_rest_api_models', 604800000),('aws_apigateway_rest_api_request_validators', 604800000),('aws_apigateway_rest_api_resource_method_integrations', 604800000),('aws_apigateway_rest_api_resource_methods', 604800000),('aws_apigateway_rest_api_resources', 604800000),('aws_apigateway_rest_api_stages', 604800000),('aws_apigateway_rest_apis', 604800000),('aws_apigateway_usage_plan_keys', 604800000),('aws_apigateway_usage_plans', 604800000),('aws_apigateway_vpc_links', 604800000),('aws_apigatewayv2_api_authorizers', 604800000),('aws_apigatewayv2_api_deployments', 604800000),('aws_apigatewayv2_api_integrations', 604800000),('aws_apigatewayv2_api_route_responses', 604800000),('aws_apigatewayv2_api_routes', 604800000),('aws_apigatewayv2_api_stages', 604800000),('aws_apigatewayv2_apis', 604800000),('aws_apigatewayv2_domain_name_rest_api_mappings', 604800000),('aws_apigatewayv2_domain_names', 604800000),('aws_apigatewayv2_vpc_links', 604800000),('aws_appconfig_deployment_strategies', 604800000),('aws_appflow_flows', 604800000),('aws_applicationautoscaling_policies', 604800000),('aws_applicationautoscaling_scalable_targets', 604800000),('aws_applicationautoscaling_scaling_activities', 604800000),('aws_apprunner_auto_scaling_configurations', 604800000),('aws_apprunner_observability_configurations', 604800000),('aws_appstream_images', 604800000),('aws_appstream_stack_user_associations', 604800000),('aws_appsync_graphql_apis', 604800000),('aws_athena_data_catalog_database_tables', 604800000),('aws_athena_data_catalog_databases', 604800000),('aws_athena_data_catalogs', 604800000),('aws_athena_work_group_named_queries', 604800000),('aws_athena_work_group_query_executions', 604800000),('aws_athena_work_groups', 604800000),('aws_autoscaling_group_scaling_policies', 604800000),('aws_autoscaling_launch_configurations', 604800000),('aws_autoscaling_scheduled_actions', 604800000),('aws_autoscaling_warm_pools', 604800000),('aws_availability_zones', 604800000),('aws_backup_global_settings', 604800000),('aws_backup_jobs', 604800000),('aws_backup_plan_selections', 604800000),('aws_backup_plans', 604800000),('aws_backup_region_settings', 604800000),('aws_backup_report_plans', 604800000),('aws_budgets_actions', 604800000),('aws_budgets_budgets', 604800000),('aws_cloudfront_cache_policies', 604800000),('aws_cloudfront_distributions', 604800000),('aws_cloudfront_origin_access_identities', 604800000),('aws_cloudfront_origin_request_policies', 604800000),('aws_cloudfront_response_headers_policies', 604800000),('aws_cloudhsmv2_backups', 604800000),('aws_cloudtrail_channels', 604800000),('aws_cloudtrail_imports', 604800000),('aws_cloudtrail_trail_event_selectors', 604800000),('aws_cloudtrail_trails', 604800000),('aws_cloudwatchlogs_log_group_subscription_filters', 604800000),('aws_cloudwatchlogs_log_groups', 604800000),('aws_cloudwatchlogs_metric_filters', 604800000),('aws_cloudwatchlogs_resource_policies', 604800000),('aws_codebuild_builds', 604800000),('aws_codebuild_projects', 604800000),('aws_codebuild_source_credentials', 604800000),('aws_codecommit_repositories', 604800000),('aws_codedeploy_applications', 604800000),('aws_codedeploy_deployment_configs', 604800000),('aws_codepipeline_pipelines', 604800000),('aws_codepipeline_webhooks', 604800000),('aws_cognito_identity_pools', 604800000),('aws_cognito_user_pool_identity_providers', 604800000),('aws_cognito_user_pools', 604800000),('aws_computeoptimizer_autoscaling_group_recommendations', 604800000),('aws_computeoptimizer_ebs_volume_recommendations', 604800000),('aws_computeoptimizer_ec2_instance_recommendations', 604800000),('aws_computeoptimizer_enrollment_statuses', 604800000),('aws_computeoptimizer_lambda_function_recommendations', 604800000),('aws_config_config_rule_compliance_details', 604800000),('aws_config_config_rule_compliances', 604800000),('aws_config_config_rules', 604800000),('aws_config_configuration_recorders', 604800000),('aws_config_delivery_channel_statuses', 604800000),('aws_config_delivery_channels', 604800000),('aws_datapipeline_pipelines', 604800000),('aws_datasync_agents', 604800000),('aws_datasync_azureblob_locations', 604800000),('aws_datasync_efs_locations', 604800000),('aws_datasync_hdfs_locations', 604800000),('aws_datasync_locations', 604800000),('aws_datasync_s3_locations', 604800000),('aws_detective_graph_members', 604800000),('aws_detective_graphs', 604800000),('aws_directconnect_connections', 604800000),('aws_directconnect_gateway_associations', 604800000),('aws_directconnect_gateway_attachments', 604800000),('aws_directconnect_gateways', 604800000),('aws_directconnect_locations', 604800000),('aws_directconnect_virtual_gateways', 604800000),('aws_directconnect_virtual_interfaces', 604800000),('aws_directoryservice_directories', 604800000),('aws_dms_replication_subnet_groups', 604800000),('aws_docdb_certificates', 604800000),('aws_docdb_event_categories', 604800000),('aws_docdb_event_subscriptions', 604800000),('aws_docdb_events', 604800000),('aws_docdb_subnet_groups', 604800000),('aws_ebs_default_kms_key_ids', 604800000),('aws_ebs_encryption_by_defaults', 604800000),('aws_ec2_account_attributes', 604800000),('aws_ec2_customer_gateways', 604800000),('aws_ec2_dhcp_options', 604800000),('aws_ec2_ebs_snapshot_attributes', 604800000),('aws_ec2_ebs_snapshots', 604800000),('aws_ec2_ebs_volume_statuses', 604800000),('aws_ec2_ebs_volumes', 604800000),('aws_ec2_egress_only_internet_gateways', 604800000),('aws_ec2_eips', 604800000),('aws_ec2_flow_logs', 604800000),('aws_ec2_image_block_public_access_states', 604800000),('aws_ec2_image_launch_permissions', 604800000),('aws_ec2_instance_connect_endpoints', 604800000),('aws_ec2_instance_credit_specifications', 604800000),('aws_ec2_instance_statuses', 604800000),('aws_ec2_internet_gateways', 604800000),('aws_ec2_ipam_discovered_accounts', 604800000),('aws_ec2_ipam_discovered_public_addresses', 604800000),('aws_ec2_ipam_discovered_resource_cidrs', 604800000),('aws_ec2_ipam_resource_discoveries', 604800000),('aws_ec2_ipam_resource_discovery_associations', 604800000),('aws_ec2_ipam_scopes', 604800000),('aws_ec2_ipams', 604800000),('aws_ec2_key_pairs', 604800000),('aws_ec2_launch_template_versions', 604800000),('aws_ec2_launch_templates', 604800000),('aws_ec2_managed_prefix_lists', 604800000),('aws_ec2_nat_gateways', 604800000),('aws_ec2_network_acls', 604800000),('aws_ec2_network_interfaces', 604800000),('aws_ec2_regional_configs', 604800000),('aws_ec2_replace_root_volume_tasks', 604800000),('aws_ec2_reserved_instances', 604800000),('aws_ec2_route_tables', 604800000),('aws_ec2_serial_console_access_statuses', 604800000),('aws_ec2_snapshot_block_public_access_states', 604800000),('aws_ec2_subnets', 604800000),('aws_ec2_transit_gateway_attachments', 604800000),('aws_ec2_transit_gateway_peering_attachments', 604800000),('aws_ec2_transit_gateway_route_tables', 604800000),('aws_ec2_transit_gateway_vpc_attachments', 604800000),('aws_ec2_transit_gateways', 604800000),('aws_ec2_vpc_endpoint_connections', 604800000),('aws_ec2_vpc_endpoint_service_configurations', 604800000),('aws_ec2_vpc_endpoints', 604800000),('aws_ec2_vpc_peering_connections', 604800000),('aws_ec2_vpcs', 604800000),('aws_ec2_vpn_connections', 604800000),('aws_ec2_vpn_gateways', 604800000),('aws_ecr_registries', 604800000),('aws_ecr_repositories', 604800000),('aws_ecr_repository_image_scan_findings', 604800000),('aws_ecr_repository_images', 604800000),('aws_ecr_repository_lifecycle_policies', 604800000),('aws_ecr_repository_policies', 604800000),('aws_efs_filesystems', 604800000),('aws_elasticache_clusters', 604800000),('aws_elasticache_global_replication_groups', 604800000),('aws_elasticache_replication_groups', 604800000),('aws_elasticache_reserved_cache_nodes', 604800000),('aws_elasticache_snapshots', 604800000),('aws_elasticache_subnet_groups', 604800000),('aws_elasticache_update_actions', 604800000),('aws_elasticache_users', 604800000),('aws_elasticbeanstalk_application_versions', 604800000),('aws_elasticbeanstalk_applications', 604800000),('aws_elasticsearch_domains', 604800000),('aws_elasticsearch_packages', 604800000),('aws_elasticsearch_reserved_instances', 604800000),('aws_elasticsearch_versions', 604800000),('aws_emr_block_public_access_configs', 604800000),('aws_emr_cluster_instance_fleets', 604800000),('aws_emr_cluster_instance_groups', 604800000),('aws_emr_cluster_instances', 604800000),('aws_emr_clusters', 604800000),('aws_emr_release_labels', 604800000),('aws_emr_security_configurations', 604800000),('aws_emr_steps', 604800000),('aws_emr_studios', 604800000),('aws_eventbridge_api_destinations', 604800000),('aws_eventbridge_archives', 604800000),('aws_eventbridge_connections', 604800000),('aws_eventbridge_event_bus_rules', 604800000),('aws_eventbridge_event_bus_targets', 604800000),('aws_eventbridge_event_buses', 604800000),('aws_eventbridge_event_sources', 604800000),('aws_firehose_delivery_streams', 604800000),('aws_fsx_data_repository_tasks', 604800000),('aws_glacier_data_retrieval_policies', 604800000),('aws_glacier_vault_notifications', 604800000),('aws_glacier_vaults', 604800000),('aws_globalaccelerator_accelerators', 604800000),('aws_glue_classifiers', 604800000),('aws_glue_crawlers', 604800000),('aws_glue_database_table_indexes', 604800000),('aws_glue_database_tables', 604800000),('aws_glue_databases', 604800000),('aws_glue_datacatalog_encryption_settings', 604800000),('aws_glue_job_runs', 604800000),('aws_glue_jobs', 604800000),('aws_glue_security_configurations', 604800000),('aws_glue_triggers', 604800000),('aws_health_affected_entities', 604800000),('aws_health_event_details', 604800000),('aws_health_events', 604800000),('aws_iam_account_authorization_details', 604800000),('aws_iam_accounts', 604800000),('aws_iam_group_attached_policies', 604800000),('aws_iam_group_last_accessed_details', 604800000),('aws_iam_group_policies', 604800000),('aws_iam_groups', 604800000),('aws_iam_instance_profiles', 604800000),('aws_iam_mfa_devices', 604800000),('aws_iam_openid_connect_identity_providers', 604800000),('aws_iam_password_policies', 604800000),('aws_iam_policies', 604800000),('aws_iam_policy_default_versions', 604800000),('aws_iam_policy_last_accessed_details', 604800000),('aws_iam_policy_versions', 604800000),('aws_iam_role_attached_policies', 604800000),('aws_iam_role_last_accessed_details', 604800000),('aws_iam_role_policies', 604800000),('aws_iam_server_certificates', 604800000),('aws_iam_ssh_public_keys', 604800000),('aws_iam_user_access_keys', 604800000),('aws_iam_user_attached_policies', 604800000),('aws_iam_user_groups', 604800000),('aws_iam_user_last_accessed_details', 604800000),('aws_iam_user_policies', 604800000),('aws_iam_virtual_mfa_devices', 604800000),('aws_inspector2_covered_resources', 604800000),('aws_keyspaces_keyspaces', 604800000),('aws_kinesis_streams', 604800000),('aws_kms_aliases', 604800000),('aws_kms_key_grants', 604800000),('aws_kms_key_policies', 604800000),('aws_kms_key_rotation_statuses', 604800000),('aws_kms_key_rotations', 604800000),('aws_kms_keys', 604800000),('aws_lightsail_instance_port_states', 604800000),('aws_lightsail_instances', 604800000),('aws_mq_broker_configuration_revisions', 604800000),('aws_mq_broker_users', 604800000),('aws_neptune_cluster_snapshots', 604800000),('aws_neptune_clusters', 604800000),('aws_neptune_event_subscriptions', 604800000),('aws_neptune_subnet_groups', 604800000),('aws_networkfirewall_firewall_policies', 604800000),('aws_networkmanager_links', 604800000),('aws_opensearch_reserved_instances', 604800000),('aws_ram_principals', 604800000),('aws_ram_resource_share_associations', 604800000),('aws_ram_resource_share_invitations', 604800000),('aws_ram_resource_share_permissions', 604800000),('aws_ram_resource_shares', 604800000),('aws_ram_resource_types', 604800000),('aws_ram_resources', 604800000),('aws_rds_certificates', 604800000),('aws_rds_db_proxies', 604800000),('aws_rds_db_proxy_target_groups', 604800000),('aws_rds_db_proxy_targets', 604800000),('aws_rds_db_security_groups', 604800000),('aws_rds_event_subscriptions', 604800000),('aws_rds_events', 604800000),('aws_rds_option_groups', 604800000),('aws_rds_pending_maintenance_actions', 604800000),('aws_rds_reserved_instances', 604800000),('aws_rds_subnet_groups', 604800000),('aws_redshift_endpoint_authorizations', 604800000),('aws_redshift_reserved_nodes', 604800000),('aws_redshift_subnet_groups', 604800000),('aws_regions', 604800000),('aws_resiliencehub_suggested_resiliency_policies', 604800000),('aws_resourcegroups_resource_groups', 604800000),('aws_route53_delegation_sets', 604800000),('aws_route53_domains', 604800000),('aws_route53_health_checks', 604800000),('aws_route53_hosted_zone_resource_record_sets', 604800000),('aws_route53_hosted_zones', 604800000),('aws_route53_operations', 604800000),('aws_route53_traffic_policies', 604800000),('aws_route53_traffic_policy_versions', 604800000),('aws_route53recoveryreadiness_resource_sets', 604800000),('aws_route53resolver_firewall_configs', 604800000),('aws_route53resolver_firewall_domain_lists', 604800000),('aws_route53resolver_resolver_endpoints', 604800000),('aws_route53resolver_resolver_rule_associations', 604800000),('aws_route53resolver_resolver_rules', 604800000),('aws_sagemaker_endpoint_configurations', 604800000),('aws_sagemaker_endpoints', 604800000),('aws_sagemaker_models', 604800000),('aws_sagemaker_training_jobs', 604800000),('aws_scheduler_schedule_groups', 604800000),('aws_secretsmanager_secret_versions', 604800000),('aws_secretsmanager_secrets', 604800000),('aws_servicediscovery_instances', 604800000),('aws_servicediscovery_namespaces', 604800000),('aws_servicediscovery_services', 604800000),('aws_ses_active_receipt_rule_sets', 604800000),('aws_ses_configuration_set_event_destinations', 604800000),('aws_ses_configuration_sets', 604800000),('aws_ses_identities', 604800000),('aws_ses_templates', 604800000),('aws_sns_subscriptions', 604800000),('aws_sqs_queues', 604800000),('aws_ssm_associations', 604800000),('aws_ssm_compliance_summary_items', 604800000),('aws_ssm_document_versions', 604800000),('aws_ssm_documents', 604800000),('aws_ssm_instance_compliance_items', 604800000),('aws_ssm_instances', 604800000),('aws_ssm_inventories', 604800000),('aws_ssm_inventory_schemas', 604800000),('aws_ssm_patch_baselines', 604800000),('aws_ssmincidents_incident_timeline_events', 604800000),('aws_stepfunctions_activities', 604800000),('aws_stepfunctions_state_machines', 604800000),('aws_support_case_communications', 604800000),('aws_support_cases', 604800000),('aws_support_services', 604800000),('aws_support_severity_levels', 604800000),('aws_support_trusted_advisor_check_results', 604800000),('aws_support_trusted_advisor_check_summaries', 604800000),('aws_support_trusted_advisor_checks', 604800000),('aws_timestream_databases', 604800000),('aws_timestream_tables', 604800000),('aws_transfer_profiles', 604800000),('aws_transfer_servers', 604800000),('aws_transfer_users', 604800000),('aws_waf_rules', 604800000),('aws_waf_web_acls', 604800000),('aws_wafregional_rule_groups', 604800000),('aws_wafv2_ipsets', 604800000),('aws_wafv2_managed_rule_groups', 604800000),('aws_wafv2_regex_pattern_sets', 604800000),('aws_wafv2_rule_groups', 604800000),('aws_wafv2_web_acls', 604800000),('aws_workspaces_workspaces', 604800000),('aws_xray_encryption_configs', 604800000) ON CONFLICT (table_name) DO UPDATE SET frequency = 604800000"",
+              "psql -c "INSERT INTO cloudquery_table_frequency VALUES ('aws_account_alternate_contacts', 604800000),('aws_account_contacts', 604800000),('aws_amplify_apps', 604800000),('aws_apigateway_api_keys', 604800000),('aws_apigateway_client_certificates', 604800000),('aws_apigateway_domain_name_base_path_mappings', 604800000),('aws_apigateway_domain_names', 604800000),('aws_apigateway_rest_api_authorizers', 604800000),('aws_apigateway_rest_api_deployments', 604800000),('aws_apigateway_rest_api_documentation_parts', 604800000),('aws_apigateway_rest_api_documentation_versions', 604800000),('aws_apigateway_rest_api_gateway_responses', 604800000),('aws_apigateway_rest_api_models', 604800000),('aws_apigateway_rest_api_request_validators', 604800000),('aws_apigateway_rest_api_resource_method_integrations', 604800000),('aws_apigateway_rest_api_resource_methods', 604800000),('aws_apigateway_rest_api_resources', 604800000),('aws_apigateway_rest_api_stages', 604800000),('aws_apigateway_rest_apis', 604800000),('aws_apigateway_usage_plan_keys', 604800000),('aws_apigateway_usage_plans', 604800000),('aws_apigateway_vpc_links', 604800000),('aws_apigatewayv2_api_authorizers', 604800000),('aws_apigatewayv2_api_deployments', 604800000),('aws_apigatewayv2_api_integrations', 604800000),('aws_apigatewayv2_api_route_responses', 604800000),('aws_apigatewayv2_api_routes', 604800000),('aws_apigatewayv2_api_stages', 604800000),('aws_apigatewayv2_apis', 604800000),('aws_apigatewayv2_domain_name_rest_api_mappings', 604800000),('aws_apigatewayv2_domain_names', 604800000),('aws_apigatewayv2_vpc_links', 604800000),('aws_appconfig_deployment_strategies', 604800000),('aws_appflow_flows', 604800000),('aws_applicationautoscaling_policies', 604800000),('aws_applicationautoscaling_scalable_targets', 604800000),('aws_applicationautoscaling_scaling_activities', 604800000),('aws_apprunner_auto_scaling_configurations', 604800000),('aws_apprunner_observability_configurations', 604800000),('aws_appstream_images', 604800000),('aws_appstream_stack_user_associations', 604800000),('aws_appsync_graphql_apis', 604800000),('aws_athena_data_catalog_database_tables', 604800000),('aws_athena_data_catalog_databases', 604800000),('aws_athena_data_catalogs', 604800000),('aws_athena_work_group_named_queries', 604800000),('aws_athena_work_group_query_executions', 604800000),('aws_athena_work_groups', 604800000),('aws_autoscaling_group_scaling_policies', 604800000),('aws_autoscaling_launch_configurations', 604800000),('aws_autoscaling_scheduled_actions', 604800000),('aws_autoscaling_warm_pools', 604800000),('aws_availability_zones', 604800000),('aws_backup_global_settings', 604800000),('aws_backup_jobs', 604800000),('aws_backup_plan_selections', 604800000),('aws_backup_plans', 604800000),('aws_backup_region_settings', 604800000),('aws_backup_report_plans', 604800000),('aws_budgets_actions', 604800000),('aws_budgets_budgets', 604800000),('aws_cloudfront_cache_policies', 604800000),('aws_cloudfront_distributions', 604800000),('aws_cloudfront_origin_access_identities', 604800000),('aws_cloudfront_origin_request_policies', 604800000),('aws_cloudfront_response_headers_policies', 604800000),('aws_cloudhsmv2_backups', 604800000),('aws_cloudtrail_channels', 604800000),('aws_cloudtrail_imports', 604800000),('aws_cloudtrail_trail_event_selectors', 604800000),('aws_cloudtrail_trails', 604800000),('aws_cloudwatchlogs_log_group_subscription_filters', 604800000),('aws_cloudwatchlogs_log_groups', 604800000),('aws_cloudwatchlogs_metric_filters', 604800000),('aws_cloudwatchlogs_resource_policies', 604800000),('aws_codebuild_builds', 604800000),('aws_codebuild_projects', 604800000),('aws_codebuild_source_credentials', 604800000),('aws_codecommit_repositories', 604800000),('aws_codedeploy_applications', 604800000),('aws_codedeploy_deployment_configs', 604800000),('aws_codepipeline_pipelines', 604800000),('aws_codepipeline_webhooks', 604800000),('aws_cognito_identity_pools', 604800000),('aws_cognito_user_pool_identity_providers', 604800000),('aws_cognito_user_pools', 604800000),('aws_computeoptimizer_autoscaling_group_recommendations', 604800000),('aws_computeoptimizer_ebs_volume_recommendations', 604800000),('aws_computeoptimizer_ec2_instance_recommendations', 604800000),('aws_computeoptimizer_enrollment_statuses', 604800000),('aws_computeoptimizer_lambda_function_recommendations', 604800000),('aws_config_config_rule_compliance_details', 604800000),('aws_config_config_rule_compliances', 604800000),('aws_config_config_rules', 604800000),('aws_config_configuration_recorders', 604800000),('aws_config_delivery_channel_statuses', 604800000),('aws_config_delivery_channels', 604800000),('aws_datapipeline_pipelines', 604800000),('aws_datasync_agents', 604800000),('aws_datasync_azureblob_locations', 604800000),('aws_datasync_efs_locations', 604800000),('aws_datasync_hdfs_locations', 604800000),('aws_datasync_locations', 604800000),('aws_datasync_s3_locations', 604800000),('aws_detective_graph_members', 604800000),('aws_detective_graphs', 604800000),('aws_directconnect_connections', 604800000),('aws_directconnect_gateway_associations', 604800000),('aws_directconnect_gateway_attachments', 604800000),('aws_directconnect_gateways', 604800000),('aws_directconnect_locations', 604800000),('aws_directconnect_virtual_gateways', 604800000),('aws_directconnect_virtual_interfaces', 604800000),('aws_directoryservice_directories', 604800000),('aws_dms_replication_subnet_groups', 604800000),('aws_docdb_certificates', 604800000),('aws_docdb_event_categories', 604800000),('aws_docdb_event_subscriptions', 604800000),('aws_docdb_events', 604800000),('aws_docdb_subnet_groups', 604800000),('aws_dynamodb_backups', 604800000),('aws_dynamodb_exports', 604800000),('aws_dynamodb_table_continuous_backups', 604800000),('aws_dynamodb_table_resource_policies', 604800000),('aws_dynamodb_tables', 604800000),('aws_dynamodbstreams_streams', 604800000),('aws_ebs_default_kms_key_ids', 604800000),('aws_ebs_encryption_by_defaults', 604800000),('aws_ec2_account_attributes', 604800000),('aws_ec2_customer_gateways', 604800000),('aws_ec2_dhcp_options', 604800000),('aws_ec2_ebs_snapshot_attributes', 604800000),('aws_ec2_ebs_snapshots', 604800000),('aws_ec2_ebs_volume_statuses', 604800000),('aws_ec2_ebs_volumes', 604800000),('aws_ec2_egress_only_internet_gateways', 604800000),('aws_ec2_eips', 604800000),('aws_ec2_flow_logs', 604800000),('aws_ec2_image_block_public_access_states', 604800000),('aws_ec2_image_launch_permissions', 604800000),('aws_ec2_instance_connect_endpoints', 604800000),('aws_ec2_instance_credit_specifications', 604800000),('aws_ec2_instance_statuses', 604800000),('aws_ec2_internet_gateways', 604800000),('aws_ec2_ipam_discovered_accounts', 604800000),('aws_ec2_ipam_discovered_public_addresses', 604800000),('aws_ec2_ipam_discovered_resource_cidrs', 604800000),('aws_ec2_ipam_resource_discoveries', 604800000),('aws_ec2_ipam_resource_discovery_associations', 604800000),('aws_ec2_ipam_scopes', 604800000),('aws_ec2_ipams', 604800000),('aws_ec2_key_pairs', 604800000),('aws_ec2_launch_template_versions', 604800000),('aws_ec2_launch_templates', 604800000),('aws_ec2_managed_prefix_lists', 604800000),('aws_ec2_nat_gateways', 604800000),('aws_ec2_network_acls', 604800000),('aws_ec2_network_interfaces', 604800000),('aws_ec2_regional_configs', 604800000),('aws_ec2_replace_root_volume_tasks', 604800000),('aws_ec2_reserved_instances', 604800000),('aws_ec2_route_tables', 604800000),('aws_ec2_serial_console_access_statuses', 604800000),('aws_ec2_snapshot_block_public_access_states', 604800000),('aws_ec2_subnets', 604800000),('aws_ec2_transit_gateway_attachments', 604800000),('aws_ec2_transit_gateway_peering_attachments', 604800000),('aws_ec2_transit_gateway_route_tables', 604800000),('aws_ec2_transit_gateway_vpc_attachments', 604800000),('aws_ec2_transit_gateways', 604800000),('aws_ec2_vpc_endpoint_connections', 604800000),('aws_ec2_vpc_endpoint_service_configurations', 604800000),('aws_ec2_vpc_endpoints', 604800000),('aws_ec2_vpc_peering_connections', 604800000),('aws_ec2_vpcs', 604800000),('aws_ec2_vpn_connections', 604800000),('aws_ec2_vpn_gateways', 604800000),('aws_ecr_registries', 604800000),('aws_ecr_repositories', 604800000),('aws_ecr_repository_image_scan_findings', 604800000),('aws_ecr_repository_images', 604800000),('aws_ecr_repository_lifecycle_policies', 604800000),('aws_ecr_repository_policies', 604800000),('aws_efs_filesystems', 604800000),('aws_elasticache_clusters', 604800000),('aws_elasticache_global_replication_groups', 604800000),('aws_elasticache_replication_groups', 604800000),('aws_elasticache_reserved_cache_nodes', 604800000),('aws_elasticache_snapshots', 604800000),('aws_elasticache_subnet_groups', 604800000),('aws_elasticache_update_actions', 604800000),('aws_elasticache_users', 604800000),('aws_elasticbeanstalk_application_versions', 604800000),('aws_elasticbeanstalk_applications', 604800000),('aws_elasticsearch_domains', 604800000),('aws_elasticsearch_packages', 604800000),('aws_elasticsearch_reserved_instances', 604800000),('aws_elasticsearch_versions', 604800000),('aws_emr_block_public_access_configs', 604800000),('aws_emr_cluster_instance_fleets', 604800000),('aws_emr_cluster_instance_groups', 604800000),('aws_emr_cluster_instances', 604800000),('aws_emr_clusters', 604800000),('aws_emr_release_labels', 604800000),('aws_emr_security_configurations', 604800000),('aws_emr_steps', 604800000),('aws_emr_studios', 604800000),('aws_eventbridge_api_destinations', 604800000),('aws_eventbridge_archives', 604800000),('aws_eventbridge_connections', 604800000),('aws_eventbridge_event_bus_rules', 604800000),('aws_eventbridge_event_bus_targets', 604800000),('aws_eventbridge_event_buses', 604800000),('aws_eventbridge_event_sources', 604800000),('aws_firehose_delivery_streams', 604800000),('aws_fsx_data_repository_tasks', 604800000),('aws_glacier_data_retrieval_policies', 604800000),('aws_glacier_vault_notifications', 604800000),('aws_glacier_vaults', 604800000),('aws_globalaccelerator_accelerators', 604800000),('aws_glue_classifiers', 604800000),('aws_glue_crawlers', 604800000),('aws_glue_database_table_indexes', 604800000),('aws_glue_database_tables', 604800000),('aws_glue_databases', 604800000),('aws_glue_datacatalog_encryption_settings', 604800000),('aws_glue_job_runs', 604800000),('aws_glue_jobs', 604800000),('aws_glue_security_configurations', 604800000),('aws_glue_triggers', 604800000),('aws_health_affected_entities', 604800000),('aws_health_event_details', 604800000),('aws_health_events', 604800000),('aws_iam_account_authorization_details', 604800000),('aws_iam_accounts', 604800000),('aws_iam_group_attached_policies', 604800000),('aws_iam_group_last_accessed_details', 604800000),('aws_iam_group_policies', 604800000),('aws_iam_groups', 604800000),('aws_iam_instance_profiles', 604800000),('aws_iam_mfa_devices', 604800000),('aws_iam_openid_connect_identity_providers', 604800000),('aws_iam_password_policies', 604800000),('aws_iam_policies', 604800000),('aws_iam_policy_default_versions', 604800000),('aws_iam_policy_last_accessed_details', 604800000),('aws_iam_policy_versions', 604800000),('aws_iam_role_attached_policies', 604800000),('aws_iam_role_last_accessed_details', 604800000),('aws_iam_role_policies', 604800000),('aws_iam_server_certificates', 604800000),('aws_iam_ssh_public_keys', 604800000),('aws_iam_user_access_keys', 604800000),('aws_iam_user_attached_policies', 604800000),('aws_iam_user_groups', 604800000),('aws_iam_user_last_accessed_details', 604800000),('aws_iam_user_policies', 604800000),('aws_iam_virtual_mfa_devices', 604800000),('aws_inspector2_covered_resources', 604800000),('aws_keyspaces_keyspaces', 604800000),('aws_kinesis_streams', 604800000),('aws_kms_aliases', 604800000),('aws_kms_key_grants', 604800000),('aws_kms_key_policies', 604800000),('aws_kms_key_rotation_statuses', 604800000),('aws_kms_key_rotations', 604800000),('aws_kms_keys', 604800000),('aws_lightsail_instance_port_states', 604800000),('aws_lightsail_instances', 604800000),('aws_mq_broker_configuration_revisions', 604800000),('aws_mq_broker_users', 604800000),('aws_neptune_cluster_snapshots', 604800000),('aws_neptune_clusters', 604800000),('aws_neptune_event_subscriptions', 604800000),('aws_neptune_subnet_groups', 604800000),('aws_networkfirewall_firewall_policies', 604800000),('aws_networkmanager_links', 604800000),('aws_opensearch_reserved_instances', 604800000),('aws_ram_principals', 604800000),('aws_ram_resource_share_associations', 604800000),('aws_ram_resource_share_invitations', 604800000),('aws_ram_resource_share_permissions', 604800000),('aws_ram_resource_shares', 604800000),('aws_ram_resource_types', 604800000),('aws_ram_resources', 604800000),('aws_rds_certificates', 604800000),('aws_rds_db_proxies', 604800000),('aws_rds_db_proxy_target_groups', 604800000),('aws_rds_db_proxy_targets', 604800000),('aws_rds_db_security_groups', 604800000),('aws_rds_event_subscriptions', 604800000),('aws_rds_events', 604800000),('aws_rds_option_groups', 604800000),('aws_rds_pending_maintenance_actions', 604800000),('aws_rds_reserved_instances', 604800000),('aws_rds_subnet_groups', 604800000),('aws_redshift_endpoint_authorizations', 604800000),('aws_redshift_reserved_nodes', 604800000),('aws_redshift_subnet_groups', 604800000),('aws_regions', 604800000),('aws_resiliencehub_suggested_resiliency_policies', 604800000),('aws_resourcegroups_resource_groups', 604800000),('aws_route53_delegation_sets', 604800000),('aws_route53_domains', 604800000),('aws_route53_health_checks', 604800000),('aws_route53_hosted_zone_resource_record_sets', 604800000),('aws_route53_hosted_zones', 604800000),('aws_route53_operations', 604800000),('aws_route53_traffic_policies', 604800000),('aws_route53_traffic_policy_versions', 604800000),('aws_route53recoveryreadiness_resource_sets', 604800000),('aws_route53resolver_firewall_configs', 604800000),('aws_route53resolver_firewall_domain_lists', 604800000),('aws_route53resolver_resolver_endpoints', 604800000),('aws_route53resolver_resolver_rule_associations', 604800000),('aws_route53resolver_resolver_rules', 604800000),('aws_s3_access_points', 604800000),('aws_s3_accounts', 604800000),('aws_s3_bucket_cors_rules', 604800000),('aws_s3_bucket_encryption_rules', 604800000),('aws_s3_bucket_grants', 604800000),('aws_s3_bucket_lifecycles', 604800000),('aws_s3_bucket_loggings', 604800000),('aws_s3_bucket_notification_configurations', 604800000),('aws_s3_bucket_object_lock_configurations', 604800000),('aws_s3_bucket_ownership_controls', 604800000),('aws_s3_bucket_policies', 604800000),('aws_s3_bucket_public_access_blocks', 604800000),('aws_s3_bucket_replications', 604800000),('aws_s3_bucket_versionings', 604800000),('aws_s3_bucket_websites', 604800000),('aws_s3_buckets', 604800000),('aws_sagemaker_endpoint_configurations', 604800000),('aws_sagemaker_endpoints', 604800000),('aws_sagemaker_models', 604800000),('aws_sagemaker_training_jobs', 604800000),('aws_scheduler_schedule_groups', 604800000),('aws_secretsmanager_secret_versions', 604800000),('aws_secretsmanager_secrets', 604800000),('aws_servicediscovery_instances', 604800000),('aws_servicediscovery_namespaces', 604800000),('aws_servicediscovery_services', 604800000),('aws_ses_active_receipt_rule_sets', 604800000),('aws_ses_configuration_set_event_destinations', 604800000),('aws_ses_configuration_sets', 604800000),('aws_ses_identities', 604800000),('aws_ses_templates', 604800000),('aws_sns_subscriptions', 604800000),('aws_sns_topics', 604800000),('aws_sqs_queues', 604800000),('aws_ssm_associations', 604800000),('aws_ssm_compliance_summary_items', 604800000),('aws_ssm_document_versions', 604800000),('aws_ssm_documents', 604800000),('aws_ssm_instance_compliance_items', 604800000),('aws_ssm_instances', 604800000),('aws_ssm_inventories', 604800000),('aws_ssm_inventory_schemas', 604800000),('aws_ssm_patch_baselines', 604800000),('aws_ssmincidents_incident_timeline_events', 604800000),('aws_stepfunctions_activities', 604800000),('aws_stepfunctions_state_machines', 604800000),('aws_support_case_communications', 604800000),('aws_support_cases', 604800000),('aws_support_services', 604800000),('aws_support_severity_levels', 604800000),('aws_support_trusted_advisor_check_results', 604800000),('aws_support_trusted_advisor_check_summaries', 604800000),('aws_support_trusted_advisor_checks', 604800000),('aws_timestream_databases', 604800000),('aws_timestream_tables', 604800000),('aws_transfer_profiles', 604800000),('aws_transfer_servers', 604800000),('aws_transfer_users', 604800000),('aws_waf_rules', 604800000),('aws_waf_web_acls', 604800000),('aws_wafregional_rule_groups', 604800000),('aws_wafv2_ipsets', 604800000),('aws_wafv2_managed_rule_groups', 604800000),('aws_wafv2_regex_pattern_sets', 604800000),('aws_wafv2_rule_groups', 604800000),('aws_wafv2_web_acls', 604800000),('aws_workspaces_workspaces', 604800000),('aws_xray_encryption_configs', 604800000) ON CONFLICT (table_name) DO UPDATE SET frequency = 604800000"",
             ],
             "DockerLabels": {
               "App": "service-catalogue",
@@ -27373,6 +26941,723 @@ spec:
       },
       "Type": "AWS::ECS::TaskDefinition",
     },
+    "CloudqueryStepFunctionAwsOrgWideEventsRole3707F836": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CloudqueryStepFunctionAwsOrgWideEventsRoleDefaultPolicy475E3107": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "states:StartExecution",
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "CloudqueryStepFunctionAwsOrgWideF561AE5C",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "CloudqueryStepFunctionAwsOrgWideEventsRoleDefaultPolicy475E3107",
+        "Roles": [
+          {
+            "Ref": "CloudqueryStepFunctionAwsOrgWideEventsRole3707F836",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "CloudqueryStepFunctionAwsOrgWideF561AE5C": {
+      "DeletionPolicy": "Delete",
+      "DependsOn": [
+        "CloudqueryStepFunctionAwsOrgWideRoleDefaultPolicyD0369F3C",
+        "CloudqueryStepFunctionAwsOrgWideRole9B7F359D",
+      ],
+      "Properties": {
+        "DefinitionString": {
+          "Fn::Join": [
+            "",
+            [
+              "{"StartAt":"AwsOrgWideSns","States":{"AwsOrgWideSns":{"Next":"AwsOrgWideS3","Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideSns","Next":"AwsOrgWideS3"}],"Type":"Task","ResultPath":null,"Resource":"arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":states:::ecs:runTask.sync","Parameters":{"Cluster":"",
+              {
+                "Fn::GetAtt": [
+                  "servicecatalogueCluster5FC34DC5",
+                  "Arn",
+                ],
+              },
+              "","TaskDefinition":"AwsOrgWideSns","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets":",
+              {
+                "Fn::GetAtt": [
+                  "CdkJsonStringifyRefPrivateSubnetsE6DF829A",
+                  "Value",
+                ],
+              },
+              ","SecurityGroups":["",
+              {
+                "Fn::GetAtt": [
+                  "PostgresAccessSecurityGroupServicecatalogue03C78F14",
+                  "GroupId",
+                ],
+              },
+              ""]}},"PropagateTags":"TASK_DEFINITION","LaunchType":"FARGATE"}},"AwsOrgWideS3":{"Next":"AwsOrgWideDynamoDB","Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideS3","Next":"AwsOrgWideDynamoDB"}],"Type":"Task","ResultPath":null,"Resource":"arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":states:::ecs:runTask.sync","Parameters":{"Cluster":"",
+              {
+                "Fn::GetAtt": [
+                  "servicecatalogueCluster5FC34DC5",
+                  "Arn",
+                ],
+              },
+              "","TaskDefinition":"AwsOrgWideS3","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets":",
+              {
+                "Fn::GetAtt": [
+                  "CdkJsonStringifyRefPrivateSubnetsE6DF829A",
+                  "Value",
+                ],
+              },
+              ","SecurityGroups":["",
+              {
+                "Fn::GetAtt": [
+                  "PostgresAccessSecurityGroupServicecatalogue03C78F14",
+                  "GroupId",
+                ],
+              },
+              ""]}},"PropagateTags":"TASK_DEFINITION","LaunchType":"FARGATE"}},"AwsOrgWideDynamoDB":{"Next":"Check outcome","Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideDynamoDB","Next":"Check outcome"}],"Type":"Task","ResultPath":null,"Resource":"arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":states:::ecs:runTask.sync","Parameters":{"Cluster":"",
+              {
+                "Fn::GetAtt": [
+                  "servicecatalogueCluster5FC34DC5",
+                  "Arn",
+                ],
+              },
+              "","TaskDefinition":"AwsOrgWideDynamoDB","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets":",
+              {
+                "Fn::GetAtt": [
+                  "CdkJsonStringifyRefPrivateSubnetsE6DF829A",
+                  "Value",
+                ],
+              },
+              ","SecurityGroups":["",
+              {
+                "Fn::GetAtt": [
+                  "PostgresAccessSecurityGroupServicecatalogue03C78F14",
+                  "GroupId",
+                ],
+              },
+              ""]}},"PropagateTags":"TASK_DEFINITION","LaunchType":"FARGATE"}},"Check outcome":{"Type":"Choice","Choices":[{"Variable":"$.errors","IsPresent":true,"Next":"One or more tasks failed"}],"Default":"All tasks succeeded"},"All tasks succeeded":{"Type":"Succeed"},"One or more tasks failed":{"Type":"Fail"}}}",
+            ],
+          ],
+        },
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "CloudqueryStepFunctionAwsOrgWideRole9B7F359D",
+            "Arn",
+          ],
+        },
+        "StateMachineName": "AwsOrgWide-PROD",
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+      },
+      "Type": "AWS::StepFunctions::StateMachine",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "CloudqueryStepFunctionAwsOrgWideRole9B7F359D": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "states.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CloudqueryStepFunctionAwsOrgWideRoleDefaultPolicyD0369F3C": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "ecs:RunTask",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Fn::Select": [
+                        1,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        2,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        3,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        4,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        0,
+                        {
+                          "Fn::Split": [
+                            "/",
+                            {
+                              "Fn::Select": [
+                                5,
+                                {
+                                  "Fn::Split": [
+                                    ":",
+                                    {
+                                      "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    "/",
+                    {
+                      "Fn::Select": [
+                        1,
+                        {
+                          "Fn::Split": [
+                            "/",
+                            {
+                              "Fn::Select": [
+                                5,
+                                {
+                                  "Fn::Split": [
+                                    ":",
+                                    {
+                                      "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":*",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": [
+                "ecs:StopTask",
+                "ecs:DescribeTasks",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": "iam:PassRole",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "servicecataloguePRODtaskAwsOrgWideSns74594884",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::GetAtt": [
+                    "CloudquerySourceAwsOrgWideSnsTaskDefinitionExecutionRoleB13CF6BE",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "events:PutTargets",
+                "events:PutRule",
+                "events:DescribeRule",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":events:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":rule/StepFunctionsGetEventsForECSTaskRule",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "ecs:RunTask",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Fn::Select": [
+                        1,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        2,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        3,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        4,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        0,
+                        {
+                          "Fn::Split": [
+                            "/",
+                            {
+                              "Fn::Select": [
+                                5,
+                                {
+                                  "Fn::Split": [
+                                    ":",
+                                    {
+                                      "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    "/",
+                    {
+                      "Fn::Select": [
+                        1,
+                        {
+                          "Fn::Split": [
+                            "/",
+                            {
+                              "Fn::Select": [
+                                5,
+                                {
+                                  "Fn::Split": [
+                                    ":",
+                                    {
+                                      "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":*",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "iam:PassRole",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "servicecataloguePRODtaskAwsOrgWideS30E844CCC",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::GetAtt": [
+                    "CloudquerySourceAwsOrgWideS3TaskDefinitionExecutionRoleFDE66B47",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": "ecs:RunTask",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Fn::Select": [
+                        1,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        2,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        3,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        4,
+                        {
+                          "Fn::Split": [
+                            ":",
+                            {
+                              "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":",
+                    {
+                      "Fn::Select": [
+                        0,
+                        {
+                          "Fn::Split": [
+                            "/",
+                            {
+                              "Fn::Select": [
+                                5,
+                                {
+                                  "Fn::Split": [
+                                    ":",
+                                    {
+                                      "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    "/",
+                    {
+                      "Fn::Select": [
+                        1,
+                        {
+                          "Fn::Split": [
+                            "/",
+                            {
+                              "Fn::Select": [
+                                5,
+                                {
+                                  "Fn::Split": [
+                                    ":",
+                                    {
+                                      "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    ":*",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "iam:PassRole",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "servicecataloguePRODtaskAwsOrgWideDynamoDB9287D5A3",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::GetAtt": [
+                    "CloudquerySourceAwsOrgWideDynamoDBTaskDefinitionExecutionRoleE7903999",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "CloudqueryStepFunctionAwsOrgWideRoleDefaultPolicyD0369F3C",
+        "Roles": [
+          {
+            "Ref": "CloudqueryStepFunctionAwsOrgWideRole9B7F359D",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "CloudqueryStepFunctionAwsOrgWideSchedule440C09B3": {
+      "Properties": {
+        "ScheduleExpression": "cron(0 3 * * ? *)",
+        "State": "ENABLED",
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+        "Targets": [
+          {
+            "Arn": {
+              "Ref": "CloudqueryStepFunctionAwsOrgWideF561AE5C",
+            },
+            "Id": "Target0",
+            "RoleArn": {
+              "Fn::GetAtt": [
+                "CloudqueryStepFunctionAwsOrgWideEventsRole3707F836",
+                "Arn",
+              ],
+            },
+          },
+        ],
+      },
+      "Type": "AWS::Events::Rule",
+    },
     "CloudqueryUsageC8AA502D": {
       "DependsOn": [
         "CloudqueryUsageServiceRoleDefaultPolicyB5399C9A",
@@ -33065,104 +33350,6 @@ spec:
       },
       "Type": "AWS::Lambda::Permission",
     },
-    "refreshmaterializedviewlambdatriggerAwsOrgWideDynamoDB30247D68": {
-      "Properties": {
-        "EventPattern": {
-          "detail": {
-            "clusterArn": [
-              {
-                "Fn::GetAtt": [
-                  "servicecatalogueCluster5FC34DC5",
-                  "Arn",
-                ],
-              },
-            ],
-            "containers.exitCode": [
-              {
-                "numeric": [
-                  "=",
-                  0,
-                ],
-              },
-            ],
-            "containers.name": [
-              "CloudquerySource-AwsOrgWideDynamoDBContainer",
-            ],
-            "lastStatus": [
-              "STOPPED",
-            ],
-            "stopCode": [
-              "EssentialContainerExited",
-            ],
-            "taskDefinitionArn": [
-              {
-                "Ref": "CloudquerySourceAwsOrgWideDynamoDBTaskDefinition8C3ACD16",
-              },
-            ],
-          },
-          "detail-type": [
-            "ECS Task State Change",
-          ],
-          "source": [
-            "aws.ecs",
-          ],
-        },
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "RefreshMaterializedViewF0E38938",
-                "Arn",
-              ],
-            },
-            "Id": "Target0",
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
-    "refreshmaterializedviewlambdatriggerAwsOrgWideDynamoDBAllowEventRuleServiceCatalogueRefreshMaterializedViewA9EE94482460516E": {
-      "Properties": {
-        "Action": "lambda:InvokeFunction",
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "RefreshMaterializedViewF0E38938",
-            "Arn",
-          ],
-        },
-        "Principal": "events.amazonaws.com",
-        "SourceArn": {
-          "Fn::GetAtt": [
-            "refreshmaterializedviewlambdatriggerAwsOrgWideDynamoDB30247D68",
-            "Arn",
-          ],
-        },
-      },
-      "Type": "AWS::Lambda::Permission",
-    },
     "refreshmaterializedviewlambdatriggerAwsOrgWideEc26842312B": {
       "Properties": {
         "EventPattern": {
@@ -33554,202 +33741,6 @@ spec:
         ],
       },
       "Type": "AWS::Events::Rule",
-    },
-    "refreshmaterializedviewlambdatriggerAwsOrgWideS3A3712FA4": {
-      "Properties": {
-        "EventPattern": {
-          "detail": {
-            "clusterArn": [
-              {
-                "Fn::GetAtt": [
-                  "servicecatalogueCluster5FC34DC5",
-                  "Arn",
-                ],
-              },
-            ],
-            "containers.exitCode": [
-              {
-                "numeric": [
-                  "=",
-                  0,
-                ],
-              },
-            ],
-            "containers.name": [
-              "CloudquerySource-AwsOrgWideS3Container",
-            ],
-            "lastStatus": [
-              "STOPPED",
-            ],
-            "stopCode": [
-              "EssentialContainerExited",
-            ],
-            "taskDefinitionArn": [
-              {
-                "Ref": "CloudquerySourceAwsOrgWideS3TaskDefinitionAF066748",
-              },
-            ],
-          },
-          "detail-type": [
-            "ECS Task State Change",
-          ],
-          "source": [
-            "aws.ecs",
-          ],
-        },
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "RefreshMaterializedViewF0E38938",
-                "Arn",
-              ],
-            },
-            "Id": "Target0",
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
-    "refreshmaterializedviewlambdatriggerAwsOrgWideS3AllowEventRuleServiceCatalogueRefreshMaterializedViewA9EE94488C5E3545": {
-      "Properties": {
-        "Action": "lambda:InvokeFunction",
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "RefreshMaterializedViewF0E38938",
-            "Arn",
-          ],
-        },
-        "Principal": "events.amazonaws.com",
-        "SourceArn": {
-          "Fn::GetAtt": [
-            "refreshmaterializedviewlambdatriggerAwsOrgWideS3A3712FA4",
-            "Arn",
-          ],
-        },
-      },
-      "Type": "AWS::Lambda::Permission",
-    },
-    "refreshmaterializedviewlambdatriggerAwsOrgWideSns8C904DC2": {
-      "Properties": {
-        "EventPattern": {
-          "detail": {
-            "clusterArn": [
-              {
-                "Fn::GetAtt": [
-                  "servicecatalogueCluster5FC34DC5",
-                  "Arn",
-                ],
-              },
-            ],
-            "containers.exitCode": [
-              {
-                "numeric": [
-                  "=",
-                  0,
-                ],
-              },
-            ],
-            "containers.name": [
-              "CloudquerySource-AwsOrgWideSnsContainer",
-            ],
-            "lastStatus": [
-              "STOPPED",
-            ],
-            "stopCode": [
-              "EssentialContainerExited",
-            ],
-            "taskDefinitionArn": [
-              {
-                "Ref": "CloudquerySourceAwsOrgWideSnsTaskDefinitionD1E54815",
-              },
-            ],
-          },
-          "detail-type": [
-            "ECS Task State Change",
-          ],
-          "source": [
-            "aws.ecs",
-          ],
-        },
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "RefreshMaterializedViewF0E38938",
-                "Arn",
-              ],
-            },
-            "Id": "Target0",
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
-    "refreshmaterializedviewlambdatriggerAwsOrgWideSnsAllowEventRuleServiceCatalogueRefreshMaterializedViewA9EE944872A3FF15": {
-      "Properties": {
-        "Action": "lambda:InvokeFunction",
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "RefreshMaterializedViewF0E38938",
-            "Arn",
-          ],
-        },
-        "Principal": "events.amazonaws.com",
-        "SourceArn": {
-          "Fn::GetAtt": [
-            "refreshmaterializedviewlambdatriggerAwsOrgWideSns8C904DC2",
-            "Arn",
-          ],
-        },
-      },
-      "Type": "AWS::Lambda::Permission",
     },
     "refreshmaterializedviewlambdatriggerAwsRemainingData7852A71A": {
       "Properties": {

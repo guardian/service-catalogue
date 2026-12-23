@@ -13,14 +13,14 @@ import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import type { Secret as SecretsManager } from 'aws-cdk-lib/aws-secretsmanager';
 import type { CloudQuerySourceConfig } from './config';
 import { CloudqueryWriteMode } from './config';
-import type { CloudqueryTaskProps } from './task';
+import { scheduleFrequencyMs } from './schedule';
 import { CloudqueryStepFunction } from './step-function';
+import type { CloudqueryTaskProps } from './task';
 import {
 	addTableFrequencyContainer,
 	CloudqueryTask,
 	ScheduledCloudqueryTask,
 } from './task';
-import { scheduleFrequencyMs } from './schedule';
 
 export interface CloudquerySource {
 	/**
