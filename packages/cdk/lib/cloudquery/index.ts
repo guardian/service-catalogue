@@ -634,6 +634,8 @@ export function addCloudqueryEcsCluster(
 					tables: filterCloudQueryTables([/^aws_s3.*$/]),
 				}),
 				policies: [listOrgsPolicy, cloudqueryAccess('*')],
+				memoryLimitMiB: 1024,
+				cpu: 512,
 			},
 			{
 				name: 'AwsOrgWideDynamoDB',

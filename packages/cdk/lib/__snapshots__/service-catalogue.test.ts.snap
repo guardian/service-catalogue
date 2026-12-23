@@ -12068,7 +12068,7 @@ spec:
             "Environment": [
               {
                 "Name": "GOMEMLIMIT",
-                "Value": "409MiB",
+                "Value": "819MiB",
               },
               {
                 "Name": "CLOUDQUERY_LOG_LEVEL",
@@ -12339,7 +12339,7 @@ spec:
             ],
           },
         ],
-        "Cpu": "256",
+        "Cpu": "512",
         "ExecutionRoleArn": {
           "Fn::GetAtt": [
             "CloudquerySourceAwsOrgWideS3TaskDefinitionExecutionRoleFDE66B47",
@@ -12347,7 +12347,7 @@ spec:
           ],
         },
         "Family": "AwsOrgWideS3",
-        "Memory": "512",
+        "Memory": "1024",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE",
