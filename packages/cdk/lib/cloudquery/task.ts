@@ -428,6 +428,69 @@ export class CloudqueryTask extends FargateTaskDefinition {
 	}
 }
 
+interface TableFrequencyProps {
+	db: DatabaseInstance;
+	name: string;
+	app: string;
+	tables: readonly string[];
+	frequency: number;
+}
+
+/**
+ * Adds a container to the task which records how often its tables are collected.
+ */
+export function addTableFrequencyContainer(
+	scope: GuStack,
+	id: string,
+	task: CloudqueryTask,
+	{ db, name, app, tables, frequency }: TableFrequencyProps,
+) {
+	const { stack, stage } = scope;
+
+	/*
+	This error shouldn't ever be thrown as AWS CDK creates a secret by default,
+	it is just typed as optional.
+
+	See https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_rds.DatabaseInstance.html#credentials.
+
+	TODO: Remove this once IAM auth is working.
+	 */
+	if (!db.secret) {
+		throw new Error('DB Secret is missing');
+	}
+
+	const tableValues = tables
+		.toSorted()
+		.map((table) => `('${table}', ${frequency})`)
+		.join(',');
+
+	task.addContainer(`${id}PostgresContainer`, {
+		image: Images.postgres,
+		entryPoint: [''],
+		secrets: {
+			PGUSER: Secret.fromSecretsManager(db.secret, 'username'),
+			PGHOST: Secret.fromSecretsManager(db.secret, 'host'),
+			PGPASSWORD: Secret.fromSecretsManager(db.secret, 'password'),
+		},
+		dockerLabels: {
+			Stack: stack,
+			Stage: stage,
+			App: app,
+			Name: name,
+		},
+		command: [
+			'/bin/sh',
+			'-c',
+			[
+				`psql -c "INSERT INTO cloudquery_table_frequency VALUES ${tableValues} ON CONFLICT (table_name) DO UPDATE SET frequency = ${frequency}"`,
+			].join(';'),
+		],
+		logging: task.fireLensLogDriver,
+		essential: false,
+		readonlyRootFilesystem: true,
+	});
+}
+
 export interface ScheduledCloudqueryTaskProps extends CloudqueryTaskProps {
 	/**
 	 * The schedule or rate (frequency) that determines when CloudWatch Events
@@ -467,54 +530,14 @@ export class ScheduledCloudqueryTask extends ScheduledFargateTask {
 			enabled,
 			additionalSecurityGroups = [],
 		} = props;
-		const { stack, stage } = scope;
-		const frequency = scheduleFrequencyMs(schedule);
-
 		const task = new CloudqueryTask(scope, id, props);
 
-		/*
-		This error shouldn't ever be thrown as AWS CDK creates a secret by default,
-		it is just typed as optional.
-
-		See https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_rds.DatabaseInstance.html#credentials.
-
-		TODO: Remove this once IAM auth is working.
-		 */
-		if (!db.secret) {
-			throw new Error('DB Secret is missing');
-		}
-
-		const { fireLensLogDriver } = task;
-
-		const tableValues = sourceConfig.spec.tables
-			.toSorted()
-			.map((table) => `('${table}', ${frequency})`)
-			.join(',');
-
-		task.addContainer(`${id}PostgresContainer`, {
-			image: Images.postgres,
-			entryPoint: [''],
-			secrets: {
-				PGUSER: Secret.fromSecretsManager(db.secret, 'username'),
-				PGHOST: Secret.fromSecretsManager(db.secret, 'host'),
-				PGPASSWORD: Secret.fromSecretsManager(db.secret, 'password'),
-			},
-			dockerLabels: {
-				Stack: stack,
-				Stage: stage,
-				App: app,
-				Name: name,
-			},
-			command: [
-				'/bin/sh',
-				'-c',
-				[
-					`psql -c "INSERT INTO cloudquery_table_frequency VALUES ${tableValues} ON CONFLICT (table_name) DO UPDATE SET frequency = ${frequency}"`,
-				].join(';'),
-			],
-			logging: fireLensLogDriver,
-			essential: false,
-			readonlyRootFilesystem: true,
+		addTableFrequencyContainer(scope, id, task, {
+			db,
+			name,
+			app,
+			tables: sourceConfig.spec.tables,
+			frequency: scheduleFrequencyMs(schedule),
 		});
 
 		super(scope, id, {
