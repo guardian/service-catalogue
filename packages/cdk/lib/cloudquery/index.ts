@@ -386,6 +386,7 @@ export function addCloudqueryEcsCluster(
 	const awsInspector2StepFunction: CloudqueryStepFunctionSources = {
 		name: 'AwsInspector2Weekly',
 		schedule: Schedule.cron({ weekDay: 'MON', hour: '21', minute: '0' }),
+		vacuumTables: ['aws_inspector2_findings'],
 		sources: [
 			{
 				name: 'AwsInspector2Findings',

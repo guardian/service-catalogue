@@ -8,6 +8,34 @@ export const listOrgsPolicy = new PolicyStatement({
 });
 
 /**
+ * GuardDuty is enabled at the organisation level and runs as a sidecar.
+ * These grant the task execution role the permissions needed to pull the GuardDuty image.
+ *
+ * @see https://docs.aws.amazon.com/guardduty/latest/ug/prereq-runtime-monitoring-ecs-support.html
+ */
+export function guardDutyImagePullPolicies(): PolicyStatement[] {
+	return [
+		new PolicyStatement({
+			effect: Effect.ALLOW,
+			actions: ['ecr:GetAuthorizationToken'],
+			resources: ['*'],
+		}),
+		new PolicyStatement({
+			effect: Effect.ALLOW,
+			actions: [
+				'ecr:BatchCheckLayerAvailability',
+				'ecr:GetDownloadUrlForLayer',
+				'ecr:BatchGetImage',
+			],
+			resources: [
+				// See https://docs.aws.amazon.com/guardduty/latest/ug/runtime-monitoring-ecr-repository-gdu-agent.html
+				'arn:aws:ecr:eu-west-1:694911143906:repository/aws-guardduty-agent-fargate',
+			],
+		}),
+	];
+}
+
+/**
  * This role is provisioned in https://github.com/guardian/aws-account-setup.
  *
  * @see https://github.com/guardian/aws-account-setup/blob/main/packages/cdk/lib/service-catalogue-access.ts

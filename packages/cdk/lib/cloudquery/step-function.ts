@@ -18,6 +18,12 @@ import {
 } from 'aws-cdk-lib/aws-stepfunctions';
 import { Construct } from 'constructs';
 import type { CloudqueryTask } from './task';
+import type { VacuumTask } from './vacuum-task';
+
+/**
+ * Anything that can be run as a step: a CloudQuery sync, or a maintenance task.
+ */
+export type StepTask = CloudqueryTask | VacuumTask;
 
 export interface CloudqueryStepFunctionProps {
 	/**
@@ -29,9 +35,9 @@ export interface CloudqueryStepFunctionProps {
 
 	/**
 	 * The tasks to run, in order.
-	 * Each is a regular CloudQuery task definition, so can also be run individually, e.g. via the CLI.
+	 * Each is a regular task definition, so can also be run individually, e.g. via the CLI.
 	 */
-	tasks: CloudqueryTask[];
+	tasks: StepTask[];
 
 	schedule: Schedule;
 
