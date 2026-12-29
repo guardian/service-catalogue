@@ -122,6 +122,11 @@ export class CloudqueryStepFunction extends StateMachine {
 		states.forEach((state, index) => {
 			const next = states[index + 1] ?? outcome;
 			state.next(next);
+			// One retry (2 attempts in total) before the failure is caught below.
+			state.addRetry({
+				errors: ['States.ALL'],
+				maxAttempts: 1,
+			});
 			// Record the failure, and carry on with the next task, preserving previous behaviour.
 			state.addCatch(next, {
 				resultPath: `$.errors.${tasks[index]?.name}`,
