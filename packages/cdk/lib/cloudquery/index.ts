@@ -324,8 +324,6 @@ export function addCloudqueryEcsCluster(
 					tables: filterCloudQueryTables([/^aws_s3.*$/]),
 				}),
 				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-				memoryLimitMiB: 1024,
-				cpu: 512,
 			},
 			{
 				name: 'AwsOrgWideDynamoDB',
@@ -348,7 +346,6 @@ export function addCloudqueryEcsCluster(
 					],
 				}),
 				policies: [listOrgsPolicy, cloudqueryAccess('*')],
-				memoryLimitMiB: 1024,
 			},
 			{
 				name: 'AwsOrgWideRDS',
@@ -373,7 +370,6 @@ export function addCloudqueryEcsCluster(
 				}),
 				policies: [listOrgsPolicy, cloudqueryAccess('*')],
 				runAsSingleton: true,
-				memoryLimitMiB: 1024,
 			},
 			{
 				name: 'AwsSSMParameters',
@@ -400,7 +396,11 @@ export function addCloudqueryEcsCluster(
 				}),
 				policies: [listOrgsPolicy, cloudqueryAccess('*')],
 			},
-		],
+		].map((source) => ({
+			...source,
+			memoryLimitMiB: 1024,
+			cpu: 512,
+		})),
 	};
 
 	const collectedAwsTables = [
