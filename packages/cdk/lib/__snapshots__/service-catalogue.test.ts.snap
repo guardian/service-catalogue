@@ -25732,7 +25732,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideSns","Next":"AwsOrgWideS3"}]},"AwsOrgWideS3":{"Next":"AwsOrgWideDynamoDB","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideSns","Next":"AwsOrgWideS3"}]},"AwsOrgWideS3":{"Next":"AwsOrgWideDynamoDB","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25763,7 +25763,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideS3","Next":"AwsOrgWideDynamoDB"}]},"AwsOrgWideDynamoDB":{"Next":"AwsOrgWideBackup","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideS3","Next":"AwsOrgWideDynamoDB"}]},"AwsOrgWideDynamoDB":{"Next":"AwsOrgWideBackup","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25794,7 +25794,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideDynamoDB","Next":"AwsOrgWideBackup"}]},"AwsOrgWideBackup":{"Next":"AwsOrgWideRDS","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideDynamoDB","Next":"AwsOrgWideBackup"}]},"AwsOrgWideBackup":{"Next":"AwsOrgWideRDS","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25825,7 +25825,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideBackup","Next":"AwsOrgWideRDS"}]},"AwsOrgWideRDS":{"Next":"AwsOrgWideEc2Images","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideBackup","Next":"AwsOrgWideRDS"}]},"AwsOrgWideRDS":{"Next":"AwsOrgWideEc2Images","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25856,7 +25856,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideRDS","Next":"AwsOrgWideEc2Images"}]},"AwsOrgWideEc2Images":{"Next":"AwsSSMParameters","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideRDS","Next":"AwsOrgWideEc2Images"}]},"AwsOrgWideEc2Images":{"Next":"AwsSSMParameters","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25887,7 +25887,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideEc2Images","Next":"AwsSSMParameters"}]},"AwsSSMParameters":{"Next":"AwsLambda","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideEc2Images","Next":"AwsSSMParameters"}]},"AwsSSMParameters":{"Next":"AwsLambda","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25918,7 +25918,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsSSMParameters","Next":"AwsLambda"}]},"AwsLambda":{"Next":"AwsOrgWideCertificates","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsSSMParameters","Next":"AwsLambda"}]},"AwsLambda":{"Next":"AwsOrgWideCertificates","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25949,7 +25949,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsLambda","Next":"AwsOrgWideCertificates"}]},"AwsOrgWideCertificates":{"Next":"Check outcome","Type":"Task","Resource":"arn:",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsLambda","Next":"AwsOrgWideCertificates"}]},"AwsOrgWideCertificates":{"Next":"Check outcome","Type":"Task","Resource":"arn:",
               {
                 "Ref": "AWS::Partition",
               },
@@ -25980,7 +25980,7 @@ spec:
                   "GroupId",
                 ],
               },
-              ""]}}},"ResultPath":null,"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideCertificates","Next":"Check outcome"}]},"Check outcome":{"Type":"Choice","Choices":[{"Variable":"$.errors","IsPresent":true,"Next":"One or more tasks failed"}],"Default":"All tasks succeeded"},"All tasks succeeded":{"Type":"Succeed"},"One or more tasks failed":{"Type":"Fail"}}}",
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.AwsOrgWideCertificates","Next":"Check outcome"}]},"Check outcome":{"Type":"Choice","Choices":[{"Variable":"$.errors","IsPresent":true,"Next":"One or more tasks failed"}],"Default":"All tasks succeeded"},"All tasks succeeded":{"Type":"Succeed"},"One or more tasks failed":{"Type":"Fail"}}}",
             ],
           ],
         },
