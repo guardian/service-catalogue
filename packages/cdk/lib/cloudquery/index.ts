@@ -155,26 +155,6 @@ export function addCloudqueryEcsCluster(
 			cpu: 1024,
 		},
 		{
-			name: 'AwsInspector2Findings',
-			description: 'Collect inspector 2 findings',
-			schedule: Schedule.cron({ weekDay: 'MON', hour: '21', minute: '0' }),
-			config: awsSourceConfigForAccount(
-				GuardianAwsAccounts.Security,
-				{
-					tables: ['aws_inspector2_findings'],
-					concurrency: 2000,
-				},
-				{
-					table_options: {
-						aws_inspector2_findings: inspector2TableOptions,
-					},
-				},
-			),
-			policies: [cloudqueryAccess(GuardianAwsAccounts.Security)],
-			memoryLimitMiB: 2048,
-			cpu: 1024,
-		},
-		{
 			name: 'AwsOrgWideCloudFormation',
 			description:
 				'Collecting CloudFormation data across the organisation. We use CloudFormation stacks as a proxy for a service, so collect the data multiple times a day',
@@ -403,9 +383,36 @@ export function addCloudqueryEcsCluster(
 		})),
 	};
 
+	const awsInspector2StepFunction: CloudqueryStepFunctionSources = {
+		name: 'AwsInspector2Weekly',
+		schedule: Schedule.cron({ weekDay: 'MON', hour: '21', minute: '0' }),
+		sources: [
+			{
+				name: 'AwsInspector2Findings',
+				description: 'Collect inspector 2 findings',
+				config: awsSourceConfigForAccount(
+					GuardianAwsAccounts.Security,
+					{
+						tables: ['aws_inspector2_findings'],
+						concurrency: 2000,
+					},
+					{
+						table_options: {
+							aws_inspector2_findings: inspector2TableOptions,
+						},
+					},
+				),
+				policies: [cloudqueryAccess(GuardianAwsAccounts.Security)],
+				memoryLimitMiB: 2048,
+				cpu: 1024,
+			},
+		],
+	};
+
 	const collectedAwsTables = [
 		...individualAwsSources,
 		...awsOrgWideStepFunction.sources,
+		...awsInspector2StepFunction.sources,
 	].flatMap((_) => _.config.spec.tables);
 
 	const remainingAwsTables = awsTables.filter(
@@ -804,7 +811,7 @@ export function addCloudqueryEcsCluster(
 		dbAccess,
 		loggingStreamName,
 		logShippingPolicy,
-		stepFunctions: [awsOrgWideStepFunction],
+		stepFunctions: [awsOrgWideStepFunction, awsInspector2StepFunction],
 		sources: [
 			...individualAwsSources,
 			remainingAwsSources,
