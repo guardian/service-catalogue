@@ -42,6 +42,12 @@ export interface CloudqueryStepFunctionProps {
 
 	dbAccess: GuSecurityGroup;
 	additionalSecurityGroups?: ISecurityGroup[];
+
+	/**
+	 * The number of times each task is attempted, including the first attempt.
+	 * @default 2
+	 */
+	maxAttempts?: number;
 }
 
 /**
@@ -60,6 +66,7 @@ export class CloudqueryStepFunction extends StateMachine {
 			enabled,
 			dbAccess,
 			additionalSecurityGroups = [],
+			maxAttempts = 2,
 		} = props;
 
 		/*
@@ -122,10 +129,10 @@ export class CloudqueryStepFunction extends StateMachine {
 		states.forEach((state, index) => {
 			const next = states[index + 1] ?? outcome;
 			state.next(next);
-			// One retry (2 attempts in total) before the failure is caught below.
+			// Step Functions' maxAttempts counts retries, not the first attempt.
 			state.addRetry({
 				errors: ['States.ALL'],
-				maxAttempts: 1,
+				maxAttempts: Math.max(maxAttempts - 1, 0),
 			});
 			// Record the failure, and carry on with the next task, preserving previous behaviour.
 			state.addCatch(next, {
