@@ -499,6 +499,16 @@ export function addCloudqueryEcsCluster(
 		schedule: Schedule.cron({ weekDay: 'SUN', hour: '10', minute: '0' }),
 		sources: [
 			{
+				name: 'GitHubLanguages',
+				description: 'Collect GitHub languages data',
+				config: githubLanguagesConfig({
+					tables: githubLanguagesTables,
+					org: gitHubOrgName,
+				}),
+				secrets: githubSecrets,
+				additionalCommands: additionalGithubCommands,
+			},
+			{
 				name: 'GitHubReleases',
 				description: '',
 				config: githubSourceConfigForRepository({
@@ -717,18 +727,6 @@ export function addCloudqueryEcsCluster(
 		},
 	};
 
-	const githubLanguagesSource: CloudquerySource = {
-		name: 'GitHubLanguages',
-		description: 'Collect GitHub languages data',
-		schedule: Schedule.rate(Duration.days(7)),
-		config: githubLanguagesConfig({
-			tables: githubLanguagesTables,
-			org: gitHubOrgName,
-		}),
-		secrets: githubSecrets,
-		additionalCommands: additionalGithubCommands,
-	};
-
 	const ns1ApiKey = new SecretsManager(scope, 'ns1-credentials', {
 		secretName: `/${stage}/${stack}/${app}/ns1-credentials`,
 	});
@@ -819,7 +817,7 @@ export function addCloudqueryEcsCluster(
 		stepFunctions: [
 			awsOrgWideStepFunction,
 			awsInspector2StepFunction,
-			gitHubWeeklyStepFunction
+			gitHubWeeklyStepFunction,
 		],
 		sources: [
 			...individualAwsSources,
@@ -828,7 +826,6 @@ export function addCloudqueryEcsCluster(
 			...fastlySources,
 			...galaxiesSources,
 			riffRaffSources,
-			githubLanguagesSource,
 			ns1Source,
 			amigoBakePackagesSource,
 			endOfLifeSource,
