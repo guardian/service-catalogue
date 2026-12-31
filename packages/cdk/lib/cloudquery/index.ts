@@ -407,6 +407,7 @@ export function addCloudqueryEcsCluster(
 				cpu: 1024,
 			},
 		],
+		viewsToRefresh: ['view_inspector2_ec2_os_findings'],
 	};
 
 	const collectedAwsTables = [
