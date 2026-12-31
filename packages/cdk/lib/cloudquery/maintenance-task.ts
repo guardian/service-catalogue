@@ -107,7 +107,7 @@ export abstract class MaintenanceTask extends FargateTaskDefinition {
 			readOnly: false,
 		});
 
-		const vacuum = this.addContainer(`${id}Container`, {
+		const maintenanceTask = this.addContainer(`${id}Container`, {
 			image: Images.postgres,
 			entryPoint: [''],
 			environment: {
@@ -133,19 +133,18 @@ export abstract class MaintenanceTask extends FargateTaskDefinition {
 					// -e so that a failure fails the task, and the step function retries it. -f stops table names being treated as globs.
 					'set -ef',
 					`export PGPASSWORD="$(cat ${tokenDirectory}/token)"`,
-					// `%I` quotes the name as an identifier, as `quote_ident` does, and `\gexec` runs the result.
 					`echo "$QUERY_STRING" | psql -v ON_ERROR_STOP=1`,
 				].join(';'),
 			],
 			logging: fireLensLogDriver,
 			readonlyRootFilesystem: true,
 		});
-		vacuum.addMountPoints({
+		maintenanceTask.addMountPoints({
 			containerPath: tokenDirectory,
 			sourceVolume: tokenVolume.name,
 			readOnly: true,
 		});
-		vacuum.addContainerDependencies({
+		maintenanceTask.addContainerDependencies({
 			container: tokenGenerator,
 			condition: ContainerDependencyCondition.SUCCESS,
 		});
@@ -220,7 +219,7 @@ export class RefreshMaterializedViewTask extends MaintenanceTask {
 			...rest,
 			queryString: views
 				.map(validateTableName)
-				.map((view) => `REFRESH MATERIALIZED VIEW ${view}`)
+				.map((view) => `REFRESH MATERIALIZED VIEW CONCURRENTLY ${view}`)
 				.join('; '),
 		});
 	}
