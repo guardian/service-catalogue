@@ -13,8 +13,13 @@ import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import type { Secret as SecretsManager } from 'aws-cdk-lib/aws-secretsmanager';
 import type { CloudQuerySourceConfig } from './config';
 import { CloudqueryWriteMode } from './config';
+import {
+	NonBlockingVacuumTask,
+	RefreshMaterializedViewTask,
+} from './maintenance-task';
 import { scheduleFrequencyMs } from './schedule';
 import { CloudqueryStepFunction } from './step-function';
+import type { StepTask } from './step-function';
 import type { CloudqueryTaskProps } from './task';
 import {
 	addTableFrequencyContainer,
@@ -131,6 +136,16 @@ export interface CloudqueryStepFunctionSources {
 	 * Their individual schedules are ignored; each remains a task that can be run on its own.
 	 */
 	sources: Array<Omit<CloudquerySource, 'schedule'>>;
+
+	/**
+	 * Tables to run `VACUUM (ANALYZE, TRUNCATE FALSE)` on, once all sources have been collected.
+	 */
+	tablesToVacuum?: string[];
+
+	/**
+	 * Views to run `REFRESH MATERIALIZED VIEW` on, once all sources have been collected.
+	 */
+	viewsToRefresh?: string[];
 }
 
 interface CloudqueryClusterProps extends AppIdentity {
@@ -248,35 +263,69 @@ export class CloudqueryCluster extends Cluster {
 			}
 		});
 
-		stepFunctions.forEach(({ name, schedule, sources: groupSources }) => {
-			const frequency = scheduleFrequencyMs(schedule);
+		stepFunctions.forEach(
+			({
+				name,
+				schedule,
+				sources: groupSources,
+				tablesToVacuum,
+				viewsToRefresh,
+			}) => {
+				const frequency = scheduleFrequencyMs(schedule);
 
-			const tasks = groupSources.map((source) => {
-				const taskId = `CloudquerySource-${source.name}`;
-				const task = new CloudqueryTask(scope, taskId, taskPropsFor(source));
+				const tasks: StepTask[] = groupSources.map((source) => {
+					const taskId = `CloudquerySource-${source.name}`;
+					const task = new CloudqueryTask(scope, taskId, taskPropsFor(source));
 
-				addTableFrequencyContainer(scope, taskId, task, {
-					db,
-					app,
-					name: source.name,
-					tables: source.config.spec.tables,
-					frequency,
+					addTableFrequencyContainer(scope, taskId, task, {
+						db,
+						app,
+						name: source.name,
+						tables: source.config.spec.tables,
+						frequency,
+					});
+
+					return task;
 				});
 
-				return task;
-			});
+				if (tablesToVacuum?.length) {
+					tasks.push(
+						new NonBlockingVacuumTask(scope, `${name}Vacuum`, {
+							app,
+							name: `${name}Vacuum`,
+							db,
+							tables: tablesToVacuum,
+							loggingStreamName,
+							logShippingPolicy,
+						}),
+					);
+				}
 
-			new CloudqueryStepFunction(scope, `CloudqueryStepFunction-${name}`, {
-				name,
-				cluster: this,
-				tasks,
-				schedule,
-				enabled: enableCloudquerySchedules,
-				dbAccess,
-				additionalSecurityGroups: groupSources.flatMap(
-					(source) => source.additionalSecurityGroups ?? [],
-				),
-			});
-		});
+				if (viewsToRefresh?.length) {
+					tasks.push(
+						new RefreshMaterializedViewTask(scope, `${name}RefreshViews`, {
+							app,
+							name: `${name}RefreshViews`,
+							db,
+							views: viewsToRefresh,
+							loggingStreamName,
+							logShippingPolicy,
+						}),
+					);
+				}
+
+				new CloudqueryStepFunction(scope, `CloudqueryStepFunction-${name}`, {
+					name,
+					cluster: this,
+					tasks,
+					schedule,
+					enabled: enableCloudquerySchedules,
+					dbAccess,
+					additionalSecurityGroups: groupSources.flatMap(
+						(source) => source.additionalSecurityGroups ?? [],
+					),
+				});
+			},
+		);
 	}
 }

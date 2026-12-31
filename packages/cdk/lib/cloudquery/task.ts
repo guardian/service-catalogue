@@ -14,14 +14,8 @@ import {
 } from 'aws-cdk-lib/aws-ecs';
 import { ScheduledFargateTask } from 'aws-cdk-lib/aws-ecs-patterns';
 import type { Schedule } from 'aws-cdk-lib/aws-events';
-import type { IManagedPolicy } from 'aws-cdk-lib/aws-iam';
-import {
-	Effect,
-	ManagedPolicy,
-	PolicyStatement,
-	Role,
-	ServicePrincipal,
-} from 'aws-cdk-lib/aws-iam';
+import type { IManagedPolicy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import { ManagedPolicy, Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { RetentionDays } from 'aws-cdk-lib/aws-logs';
 import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import { dump } from 'js-yaml';
@@ -32,7 +26,7 @@ import {
 	serviceCatalogueConfigDirectory,
 } from './config';
 import { getEcrImage, getImageDigest, Images } from './images';
-import { singletonPolicy } from './policies';
+import { guardDutyImagePullPolicies, singletonPolicy } from './policies';
 import { scheduleFrequencyMs } from './schedule';
 
 export interface CloudqueryTaskProps extends AppIdentity {
@@ -394,29 +388,8 @@ export class CloudqueryTask extends FargateTaskDefinition {
 		/*
 		GuardDuty is enabled at the organisation level and runs as a sidecar.
 		We need to add specific permissions to allow pulling the GuardDuty image.
-		See https://docs.aws.amazon.com/guardduty/latest/ug/prereq-runtime-monitoring-ecs-support.html.
 		 */
-		const guardDutyPolicies = [
-			new PolicyStatement({
-				effect: Effect.ALLOW,
-				actions: ['ecr:GetAuthorizationToken'],
-				resources: ['*'],
-			}),
-			new PolicyStatement({
-				effect: Effect.ALLOW,
-				actions: [
-					'ecr:BatchCheckLayerAvailability',
-					'ecr:GetDownloadUrlForLayer',
-					'ecr:BatchGetImage',
-				],
-				resources: [
-					// See https://docs.aws.amazon.com/guardduty/latest/ug/runtime-monitoring-ecr-repository-gdu-agent.html
-					'arn:aws:ecr:eu-west-1:694911143906:repository/aws-guardduty-agent-fargate',
-				],
-			}),
-		];
-
-		guardDutyPolicies.forEach((policy) =>
+		guardDutyImagePullPolicies().forEach((policy) =>
 			this.addToExecutionRolePolicy(policy),
 		);
 
