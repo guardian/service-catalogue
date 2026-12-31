@@ -494,6 +494,45 @@ export function addCloudqueryEcsCluster(
 		`echo -n $GITHUB_INSTALLATION_ID >  ${serviceCatalogueConfigDirectory}/github-installation-id`,
 	];
 
+	const gitHubWeeklyStepFunction: CloudqueryStepFunctionSources = {
+		name: 'GitHubWeekly',
+		schedule: Schedule.cron({ weekDay: 'SUN', hour: '10', minute: '0' }),
+		sources: [
+			{
+				name: 'GitHubReleases',
+				description: '',
+				config: githubSourceConfigForRepository({
+					org: gitHubOrgName,
+					repositories: ['guardian/cdk'],
+					tables: ['github_releases'],
+				}),
+				writeMode: CloudqueryWriteMode.Overwrite,
+				secrets: githubSecrets,
+				additionalCommands: additionalGithubCommands,
+			},
+			{
+				name: 'GitHubTeams',
+				description:
+					'Collect GitHub team data. Uses include identifying which repositories a team owns.',
+				config: githubSourceConfig({
+					org: gitHubOrgName,
+					tables: [
+						'github_organizations',
+						'github_organization_members',
+						'github_saml_identities',
+						'github_teams',
+						'github_team_members',
+						'github_team_repositories',
+					],
+				}),
+				secrets: githubSecrets,
+				additionalCommands: additionalGithubCommands,
+				memoryLimitMiB: 4096,
+				cpu: 2048,
+			},
+		],
+	};
+
 	const githubSources: CloudquerySource[] = [
 		{
 			// Allow at least 3 hours for this job to finish due to rate limits/low concurrency
@@ -596,40 +635,6 @@ export function addCloudqueryEcsCluster(
 			),
 			secrets: githubEnterpriseSecrets,
 			additionalCommands: additionalGithubCommands,
-		},
-		{
-			name: 'GitHubReleases',
-			description: '',
-			schedule: Schedule.cron({ weekDay: 'MON', hour: '10', minute: '0' }), // Every Monday, at 10AM UTC
-			config: githubSourceConfigForRepository({
-				org: gitHubOrgName,
-				repositories: ['guardian/cdk'],
-				tables: ['github_releases'],
-			}),
-			writeMode: CloudqueryWriteMode.Overwrite,
-			secrets: githubSecrets,
-			additionalCommands: additionalGithubCommands,
-		},
-		{
-			name: 'GitHubTeams',
-			description:
-				'Collect GitHub team data. Uses include identifying which repositories a team owns.',
-			schedule: Schedule.cron({ weekDay: 'MON', hour: '10', minute: '0' }),
-			config: githubSourceConfig({
-				org: gitHubOrgName,
-				tables: [
-					'github_organizations',
-					'github_organization_members',
-					'github_saml_identities',
-					'github_teams',
-					'github_team_members',
-					'github_team_repositories',
-				],
-			}),
-			secrets: githubSecrets,
-			additionalCommands: additionalGithubCommands,
-			memoryLimitMiB: 4096,
-			cpu: 2048,
 		},
 	];
 
@@ -811,7 +816,11 @@ export function addCloudqueryEcsCluster(
 		dbAccess,
 		loggingStreamName,
 		logShippingPolicy,
-		stepFunctions: [awsOrgWideStepFunction, awsInspector2StepFunction],
+		stepFunctions: [
+			awsOrgWideStepFunction,
+			awsInspector2StepFunction,
+			gitHubWeeklyStepFunction
+		],
 		sources: [
 			...individualAwsSources,
 			remainingAwsSources,

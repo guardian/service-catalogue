@@ -21532,77 +21532,6 @@ spec:
       },
       "Type": "AWS::IAM::Policy",
     },
-    "CloudquerySourceGitHubReleasesScheduledEventRule0118D541": {
-      "Properties": {
-        "ScheduleExpression": "cron(0 10 ? * MON *)",
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "servicecatalogueCluster5FC34DC5",
-                "Arn",
-              ],
-            },
-            "EcsParameters": {
-              "LaunchType": "FARGATE",
-              "NetworkConfiguration": {
-                "AwsVpcConfiguration": {
-                  "AssignPublicIp": "DISABLED",
-                  "SecurityGroups": [
-                    {
-                      "Fn::GetAtt": [
-                        "PostgresAccessSecurityGroupServicecatalogue03C78F14",
-                        "GroupId",
-                      ],
-                    },
-                  ],
-                  "Subnets": {
-                    "Ref": "PrivateSubnets",
-                  },
-                },
-              },
-              "PropagateTags": "TASK_DEFINITION",
-              "TaskCount": 1,
-              "TaskDefinitionArn": {
-                "Ref": "CloudquerySourceGitHubReleasesTaskDefinition3B879E45",
-              },
-            },
-            "Id": "Target0",
-            "Input": "{}",
-            "RoleArn": {
-              "Fn::GetAtt": [
-                "CloudquerySourceGitHubReleasesTaskDefinitionEventsRoleB8F1DABE",
-                "Arn",
-              ],
-            },
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
     "CloudquerySourceGitHubReleasesTaskDefinition3B879E45": {
       "Properties": {
         "ContainerDefinitions": [
@@ -22070,122 +21999,6 @@ spec:
       },
       "Type": "AWS::Logs::LogGroup",
       "UpdateReplacePolicy": "Retain",
-    },
-    "CloudquerySourceGitHubReleasesTaskDefinitionEventsRoleB8F1DABE": {
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Statement": [
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "events.amazonaws.com",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Name",
-            "Value": "GitHubReleases",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Role",
-    },
-    "CloudquerySourceGitHubReleasesTaskDefinitionEventsRoleDefaultPolicyB359CF07": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "ecs:RunTask",
-              "Condition": {
-                "ArnEquals": {
-                  "ecs:cluster": {
-                    "Fn::GetAtt": [
-                      "servicecatalogueCluster5FC34DC5",
-                      "Arn",
-                    ],
-                  },
-                },
-              },
-              "Effect": "Allow",
-              "Resource": {
-                "Ref": "CloudquerySourceGitHubReleasesTaskDefinition3B879E45",
-              },
-            },
-            {
-              "Action": "ecs:TagResource",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":ecs:eu-west-1:*:task/",
-                    {
-                      "Ref": "servicecatalogueCluster5FC34DC5",
-                    },
-                    "/*",
-                  ],
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "CloudquerySourceGitHubReleasesTaskDefinitionExecutionRole080EB49C",
-                  "Arn",
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "servicecataloguePRODtaskGitHubReleases98866D2A",
-                  "Arn",
-                ],
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "CloudquerySourceGitHubReleasesTaskDefinitionEventsRoleDefaultPolicyB359CF07",
-        "Roles": [
-          {
-            "Ref": "CloudquerySourceGitHubReleasesTaskDefinitionEventsRoleB8F1DABE",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
     },
     "CloudquerySourceGitHubReleasesTaskDefinitionExecutionRole080EB49C": {
       "Properties": {
@@ -23128,77 +22941,6 @@ spec:
       },
       "Type": "AWS::IAM::Policy",
     },
-    "CloudquerySourceGitHubTeamsScheduledEventRule051F542B": {
-      "Properties": {
-        "ScheduleExpression": "cron(0 10 ? * MON *)",
-        "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "servicecatalogueCluster5FC34DC5",
-                "Arn",
-              ],
-            },
-            "EcsParameters": {
-              "LaunchType": "FARGATE",
-              "NetworkConfiguration": {
-                "AwsVpcConfiguration": {
-                  "AssignPublicIp": "DISABLED",
-                  "SecurityGroups": [
-                    {
-                      "Fn::GetAtt": [
-                        "PostgresAccessSecurityGroupServicecatalogue03C78F14",
-                        "GroupId",
-                      ],
-                    },
-                  ],
-                  "Subnets": {
-                    "Ref": "PrivateSubnets",
-                  },
-                },
-              },
-              "PropagateTags": "TASK_DEFINITION",
-              "TaskCount": 1,
-              "TaskDefinitionArn": {
-                "Ref": "CloudquerySourceGitHubTeamsTaskDefinitionB01C9D3C",
-              },
-            },
-            "Id": "Target0",
-            "Input": "{}",
-            "RoleArn": {
-              "Fn::GetAtt": [
-                "CloudquerySourceGitHubTeamsTaskDefinitionEventsRole3E2A5002",
-                "Arn",
-              ],
-            },
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
     "CloudquerySourceGitHubTeamsTaskDefinitionB01C9D3C": {
       "Properties": {
         "ContainerDefinitions": [
@@ -23672,122 +23414,6 @@ spec:
       },
       "Type": "AWS::Logs::LogGroup",
       "UpdateReplacePolicy": "Retain",
-    },
-    "CloudquerySourceGitHubTeamsTaskDefinitionEventsRole3E2A5002": {
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Statement": [
-            {
-              "Action": "sts:AssumeRole",
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "events.amazonaws.com",
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/service-catalogue",
-          },
-          {
-            "Key": "gu:riff-raff:project",
-            "Value": "deploy::service-catalogue",
-          },
-          {
-            "Key": "Name",
-            "Value": "GitHubTeams",
-          },
-          {
-            "Key": "Stack",
-            "Value": "deploy",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Role",
-    },
-    "CloudquerySourceGitHubTeamsTaskDefinitionEventsRoleDefaultPolicy5B79609C": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "ecs:RunTask",
-              "Condition": {
-                "ArnEquals": {
-                  "ecs:cluster": {
-                    "Fn::GetAtt": [
-                      "servicecatalogueCluster5FC34DC5",
-                      "Arn",
-                    ],
-                  },
-                },
-              },
-              "Effect": "Allow",
-              "Resource": {
-                "Ref": "CloudquerySourceGitHubTeamsTaskDefinitionB01C9D3C",
-              },
-            },
-            {
-              "Action": "ecs:TagResource",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    "arn:",
-                    {
-                      "Ref": "AWS::Partition",
-                    },
-                    ":ecs:eu-west-1:*:task/",
-                    {
-                      "Ref": "servicecatalogueCluster5FC34DC5",
-                    },
-                    "/*",
-                  ],
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "CloudquerySourceGitHubTeamsTaskDefinitionExecutionRole9DEDACFD",
-                  "Arn",
-                ],
-              },
-            },
-            {
-              "Action": "iam:PassRole",
-              "Effect": "Allow",
-              "Resource": {
-                "Fn::GetAtt": [
-                  "servicecataloguePRODtaskGitHubTeams57E3A035",
-                  "Arn",
-                ],
-              },
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "CloudquerySourceGitHubTeamsTaskDefinitionEventsRoleDefaultPolicy5B79609C",
-        "Roles": [
-          {
-            "Ref": "CloudquerySourceGitHubTeamsTaskDefinitionEventsRole3E2A5002",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
     },
     "CloudquerySourceGitHubTeamsTaskDefinitionExecutionRole9DEDACFD": {
       "Properties": {
@@ -26723,6 +26349,413 @@ spec:
             "RoleArn": {
               "Fn::GetAtt": [
                 "CloudqueryStepFunctionAwsOrgWideDailyEventsRole7693AF38",
+                "Arn",
+              ],
+            },
+          },
+        ],
+      },
+      "Type": "AWS::Events::Rule",
+    },
+    "CloudqueryStepFunctionGitHubWeeklyE609D5D7": {
+      "DeletionPolicy": "Delete",
+      "DependsOn": [
+        "CloudqueryStepFunctionGitHubWeeklyRoleDefaultPolicy827583CD",
+        "CloudqueryStepFunctionGitHubWeeklyRole8C1F4E03",
+      ],
+      "Properties": {
+        "DefinitionString": {
+          "Fn::Join": [
+            "",
+            [
+              "{"StartAt":"GitHubReleases","States":{"GitHubReleases":{"Next":"GitHubTeams","Type":"Task","Resource":"arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":states:::ecs:runTask.sync","Parameters":{"Cluster":"",
+              {
+                "Fn::GetAtt": [
+                  "servicecatalogueCluster5FC34DC5",
+                  "Arn",
+                ],
+              },
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceGitHubReleasesTaskDefinition3B879E45",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              {
+                "Fn::Join": [
+                  ",",
+                  {
+                    "Ref": "PrivateSubnets",
+                  },
+                ],
+              },
+              "', ',')","SecurityGroups":["",
+              {
+                "Fn::GetAtt": [
+                  "PostgresAccessSecurityGroupServicecatalogue03C78F14",
+                  "GroupId",
+                ],
+              },
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.GitHubReleases","Next":"GitHubTeams"}]},"GitHubTeams":{"Next":"Check outcome","Type":"Task","Resource":"arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":states:::ecs:runTask.sync","Parameters":{"Cluster":"",
+              {
+                "Fn::GetAtt": [
+                  "servicecatalogueCluster5FC34DC5",
+                  "Arn",
+                ],
+              },
+              "","TaskDefinition":"",
+              {
+                "Ref": "CloudquerySourceGitHubTeamsTaskDefinitionB01C9D3C",
+              },
+              "","LaunchType":"FARGATE","PropagateTags":"TASK_DEFINITION","NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets.$":"States.StringSplit('",
+              {
+                "Fn::Join": [
+                  ",",
+                  {
+                    "Ref": "PrivateSubnets",
+                  },
+                ],
+              },
+              "', ',')","SecurityGroups":["",
+              {
+                "Fn::GetAtt": [
+                  "PostgresAccessSecurityGroupServicecatalogue03C78F14",
+                  "GroupId",
+                ],
+              },
+              ""]}}},"ResultPath":null,"Retry":[{"ErrorEquals":["States.ALL"],"MaxAttempts":1}],"Catch":[{"ErrorEquals":["States.ALL"],"ResultPath":"$.errors.GitHubTeams","Next":"Check outcome"}]},"Check outcome":{"Type":"Choice","Choices":[{"Variable":"$.errors","IsPresent":true,"Next":"One or more tasks failed"}],"Default":"All tasks succeeded"},"All tasks succeeded":{"Type":"Succeed"},"One or more tasks failed":{"Type":"Fail"}}}",
+            ],
+          ],
+        },
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "CloudqueryStepFunctionGitHubWeeklyRole8C1F4E03",
+            "Arn",
+          ],
+        },
+        "StateMachineName": "GitHubWeekly-PROD",
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+      },
+      "Type": "AWS::StepFunctions::StateMachine",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "CloudqueryStepFunctionGitHubWeeklyEventsRole7D2A496F": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CloudqueryStepFunctionGitHubWeeklyEventsRoleDefaultPolicy53A72F43": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "states:StartExecution",
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "CloudqueryStepFunctionGitHubWeeklyE609D5D7",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "CloudqueryStepFunctionGitHubWeeklyEventsRoleDefaultPolicy53A72F43",
+        "Roles": [
+          {
+            "Ref": "CloudqueryStepFunctionGitHubWeeklyEventsRole7D2A496F",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "CloudqueryStepFunctionGitHubWeeklyRole8C1F4E03": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "states.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "CloudqueryStepFunctionGitHubWeeklyRoleDefaultPolicy827583CD": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "ecs:RunTask",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":ecs:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":task-definition/GitHubReleases:*",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "iam:PassRole",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "servicecataloguePRODtaskGitHubReleases98866D2A",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::GetAtt": [
+                    "CloudquerySourceGitHubReleasesTaskDefinitionExecutionRole080EB49C",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": "ecs:RunTask",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":ecs:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":task-definition/GitHubTeams:*",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "iam:PassRole",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "servicecataloguePRODtaskGitHubTeams57E3A035",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::GetAtt": [
+                    "CloudquerySourceGitHubTeamsTaskDefinitionExecutionRole9DEDACFD",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "ecs:StopTask",
+                "ecs:DescribeTasks",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": "ecs:TagResource",
+              "Condition": {
+                "StringEquals": {
+                  "ecs:CreateAction": "RunTask",
+                },
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":ecs:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":task/",
+                    {
+                      "Ref": "servicecatalogueCluster5FC34DC5",
+                    },
+                    "/*",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": [
+                "events:PutTargets",
+                "events:PutRule",
+                "events:DescribeRule",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition",
+                    },
+                    ":events:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":rule/StepFunctionsGetEventsForECSTaskRule",
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "CloudqueryStepFunctionGitHubWeeklyRoleDefaultPolicy827583CD",
+        "Roles": [
+          {
+            "Ref": "CloudqueryStepFunctionGitHubWeeklyRole8C1F4E03",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "CloudqueryStepFunctionGitHubWeeklySchedule1BD445D4": {
+      "Properties": {
+        "ScheduleExpression": "cron(0 10 ? * SUN *)",
+        "State": "ENABLED",
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/service-catalogue",
+          },
+          {
+            "Key": "gu:riff-raff:project",
+            "Value": "deploy::service-catalogue",
+          },
+          {
+            "Key": "Stack",
+            "Value": "deploy",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+        "Targets": [
+          {
+            "Arn": {
+              "Ref": "CloudqueryStepFunctionGitHubWeeklyE609D5D7",
+            },
+            "Id": "Target0",
+            "RoleArn": {
+              "Fn::GetAtt": [
+                "CloudqueryStepFunctionGitHubWeeklyEventsRole7D2A496F",
                 "Arn",
               ],
             },
