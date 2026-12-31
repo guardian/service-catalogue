@@ -14,7 +14,7 @@ import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import { getEcrImage, getImageDigest, Images } from './images';
 import { guardDutyImagePullPolicies } from './policies';
 
-export interface VacuumTaskProps extends AppIdentity {
+export interface MaintenanceTaskProps extends AppIdentity {
 	/**
 	 * The name of the task.
 	 * This will get added to the `Name` tag of the task definition.
@@ -29,9 +29,9 @@ export interface VacuumTaskProps extends AppIdentity {
 	db: DatabaseInstance;
 
 	/**
-	 * The tables to vacuum, in order.
+	 * The maintenance query to run, such as `VACUUM...` or `REFRESH MATERIALIZED VIEW...`.
 	 */
-	tables: string[];
+	queryString: string;
 
 	/**
 	 * The name of the Kinesis stream to send logs to.
@@ -42,16 +42,14 @@ export interface VacuumTaskProps extends AppIdentity {
 }
 
 /**
- * Runs `VACUUM (ANALYZE, TRUNCATE FALSE)` on tables.
- * This makes dead space reusable, rather than returning it to the OS, and updates statistics.
- * `TRUNCATE FALSE` skips the step that shrinks the end of the table, which needs a brief exclusive lock,
- * so the tables remain readable and writable.
+ * Runs a maintenance query on the database.
+ * This could be `VACUUM (ANALYZE, TRUNCATE FALSE)` on tables or `REFRESH MATERIALIZED VIEW` on views.
  */
-export class VacuumTask extends FargateTaskDefinition {
+export abstract class MaintenanceTask extends FargateTaskDefinition {
 	public readonly name: string;
 
-	constructor(scope: GuStack, id: string, props: VacuumTaskProps) {
-		const { name, app, db, tables, loggingStreamName, logShippingPolicy } =
+	constructor(scope: GuStack, id: string, props: MaintenanceTaskProps) {
+		const { name, app, db, queryString, loggingStreamName, logShippingPolicy } =
 			props;
 		const { region, stack, stage } = scope;
 
@@ -120,7 +118,7 @@ export class VacuumTask extends FargateTaskDefinition {
 				// RDS requires SSL when using IAM authentication.
 				PGSSLMODE: 'require',
 				// Passed via the environment so the shell never interprets table names.
-				VACUUM_TABLES: tables.join(','),
+				QUERY_STRING: queryString,
 			},
 			dockerLabels: {
 				Stack: stack,
@@ -135,9 +133,8 @@ export class VacuumTask extends FargateTaskDefinition {
 					// -e so that a failure fails the task, and the step function retries it. -f stops table names being treated as globs.
 					'set -ef',
 					`export PGPASSWORD="$(cat ${tokenDirectory}/token)"`,
-					"IFS=','",
 					// `%I` quotes the name as an identifier, as `quote_ident` does, and `\gexec` runs the result.
-					`for table in $VACUUM_TABLES; do echo "SELECT format('VACUUM (ANALYZE, TRUNCATE FALSE) %I', :'table')\\\\gexec" | psql -v ON_ERROR_STOP=1 -v table="$table"; done`,
+					`echo "$QUERY_STRING" | psql -v ON_ERROR_STOP=1`,
 				].join(';'),
 			],
 			logging: fireLensLogDriver,
@@ -189,5 +186,58 @@ export class VacuumTask extends FargateTaskDefinition {
 		db.grantConnect(this.taskRole, user);
 
 		this.name = name;
+	}
+}
+
+function refreshMaterializedViewQuery(views: string[]): string {
+	return views.map((view) => `REFRESH MATERIALIZED VIEW ${view}`).join('; ');
+}
+
+export interface RefreshMaterializedViewTaskProps extends Omit<
+	MaintenanceTaskProps,
+	'queryString'
+> {
+	/**
+	 * The materialized views to refresh, in order.
+	 */
+	views: string[];
+}
+
+/**
+ * Refreshes one or more materialized views.
+ */
+export class RefreshMaterializedViewTask extends MaintenanceTask {
+	constructor(
+		scope: GuStack,
+		id: string,
+		props: RefreshMaterializedViewTaskProps,
+	) {
+		const { views, ...rest } = props;
+		super(scope, id, {
+			...rest,
+			queryString: refreshMaterializedViewQuery(views),
+		});
+	}
+}
+
+export interface NonBlockingVacuumTaskProps extends Omit<
+	MaintenanceTaskProps,
+	'queryString'
+> {
+	/**
+	 * The tables to run `VACUUM (ANALYZE, TRUNCATE FALSE)` on.
+	 */
+	tables: string[];
+}
+
+export class NonBlockingVacuumTask extends MaintenanceTask {
+	constructor(scope: GuStack, id: string, props: NonBlockingVacuumTaskProps) {
+		const { tables, ...rest } = props;
+		super(scope, id, {
+			...rest,
+			queryString: tables
+				.map((table) => `VACUUM (ANALYZE, TRUNCATE FALSE) ${table}`)
+				.join('; '),
+		});
 	}
 }

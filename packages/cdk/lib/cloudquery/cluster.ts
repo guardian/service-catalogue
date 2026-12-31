@@ -13,6 +13,10 @@ import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import type { Secret as SecretsManager } from 'aws-cdk-lib/aws-secretsmanager';
 import type { CloudQuerySourceConfig } from './config';
 import { CloudqueryWriteMode } from './config';
+import {
+	NonBlockingVacuumTask,
+	RefreshMaterializedViewTask,
+} from './maintenance-task';
 import { scheduleFrequencyMs } from './schedule';
 import { CloudqueryStepFunction } from './step-function';
 import type { StepTask } from './step-function';
@@ -133,6 +137,15 @@ export interface CloudqueryStepFunctionSources {
 	 */
 	sources: Array<Omit<CloudquerySource, 'schedule'>>;
 
+	/**
+	 * Tables to run `VACUUM (ANALYZE, TRUNCATE FALSE)` on, once all sources have been collected.
+	 */
+	tablesToVacuum?: string[];
+
+	/**
+	 * Views to run `REFRESH MATERIALIZED VIEW` on, once all sources have been collected.
+	 */
+	viewsToRefresh?: string[];
 }
 
 interface CloudqueryClusterProps extends AppIdentity {
@@ -251,7 +264,13 @@ export class CloudqueryCluster extends Cluster {
 		});
 
 		stepFunctions.forEach(
-			({ name, schedule, sources: groupSources }) => {
+			({
+				name,
+				schedule,
+				sources: groupSources,
+				tablesToVacuum,
+				viewsToRefresh,
+			}) => {
 				const frequency = scheduleFrequencyMs(schedule);
 
 				const tasks: StepTask[] = groupSources.map((source) => {
@@ -268,6 +287,32 @@ export class CloudqueryCluster extends Cluster {
 
 					return task;
 				});
+
+				if (tablesToVacuum?.length) {
+					tasks.push(
+						new NonBlockingVacuumTask(scope, `${name}Vacuum`, {
+							app,
+							name: `${name}Vacuum`,
+							db,
+							tables: tablesToVacuum,
+							loggingStreamName,
+							logShippingPolicy,
+						}),
+					);
+				}
+
+				if (viewsToRefresh?.length) {
+					tasks.push(
+						new RefreshMaterializedViewTask(scope, `${name}RefreshViews`, {
+							app,
+							name: `${name}RefreshViews`,
+							db,
+							views: viewsToRefresh,
+							loggingStreamName,
+							logShippingPolicy,
+						}),
+					);
+				}
 
 				new CloudqueryStepFunction(scope, `CloudqueryStepFunction-${name}`, {
 					name,

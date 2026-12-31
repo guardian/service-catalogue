@@ -17,13 +17,13 @@ import {
 	Succeed,
 } from 'aws-cdk-lib/aws-stepfunctions';
 import { Construct } from 'constructs';
+import type { MaintenanceTask } from './maintenance-task';
 import type { CloudqueryTask } from './task';
-import type { VacuumTask } from './vacuum-task';
 
 /**
  * Anything that can be run as a step: a CloudQuery sync, or a maintenance task.
  */
-export type StepTask = CloudqueryTask | VacuumTask;
+export type StepTask = CloudqueryTask | MaintenanceTask;
 
 export interface CloudqueryStepFunctionProps {
 	/**
