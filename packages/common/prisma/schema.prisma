@@ -1297,9 +1297,6 @@ model aws_inspector2_findings {
   package_vulnerability_details Json?
   title                         String?
   updated_at                    DateTime? @db.Timestamp(6)
-
-  @@index([type, status, severity, aws_account_id], map: "aws_inspector2_findings_type_status_severity_account_idx")
-  @@index([finding_arn])
 }
 
 model aws_cloudwatch_metric_alarms {
