@@ -189,8 +189,11 @@ export abstract class MaintenanceTask extends FargateTaskDefinition {
 	}
 }
 
-function refreshMaterializedViewQuery(views: string[]): string {
-	return views.map((view) => `REFRESH MATERIALIZED VIEW ${view}`).join('; ');
+export function validateTableName(name: string): string {
+	if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
+		throw new Error(`Invalid table name: ${name}`);
+	}
+	return name;
 }
 
 export interface RefreshMaterializedViewTaskProps extends Omit<
@@ -215,7 +218,10 @@ export class RefreshMaterializedViewTask extends MaintenanceTask {
 		const { views, ...rest } = props;
 		super(scope, id, {
 			...rest,
-			queryString: refreshMaterializedViewQuery(views),
+			queryString: views
+				.map(validateTableName)
+				.map((view) => `REFRESH MATERIALIZED VIEW ${view}`)
+				.join('; '),
 		});
 	}
 }
@@ -236,6 +242,7 @@ export class NonBlockingVacuumTask extends MaintenanceTask {
 		super(scope, id, {
 			...rest,
 			queryString: tables
+				.map(validateTableName)
 				.map((table) => `VACUUM (ANALYZE, TRUNCATE FALSE) ${table}`)
 				.join('; '),
 		});
