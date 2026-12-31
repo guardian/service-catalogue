@@ -22,7 +22,6 @@ import {
 	CloudqueryTask,
 	ScheduledCloudqueryTask,
 } from './task';
-import { VacuumTask } from './vacuum-task';
 
 export interface CloudquerySource {
 	/**
@@ -134,10 +133,6 @@ export interface CloudqueryStepFunctionSources {
 	 */
 	sources: Array<Omit<CloudquerySource, 'schedule'>>;
 
-	/**
-	 * Tables to run `VACUUM (ANALYZE)` on, as a final step once all sources have been collected.
-	 */
-	vacuumTables?: string[];
 }
 
 interface CloudqueryClusterProps extends AppIdentity {
@@ -256,7 +251,7 @@ export class CloudqueryCluster extends Cluster {
 		});
 
 		stepFunctions.forEach(
-			({ name, schedule, sources: groupSources, vacuumTables }) => {
+			({ name, schedule, sources: groupSources }) => {
 				const frequency = scheduleFrequencyMs(schedule);
 
 				const tasks: StepTask[] = groupSources.map((source) => {
@@ -273,19 +268,6 @@ export class CloudqueryCluster extends Cluster {
 
 					return task;
 				});
-
-				if (vacuumTables?.length) {
-					tasks.push(
-						new VacuumTask(scope, `${name}Vacuum`, {
-							app,
-							name: `${name}Vacuum`,
-							db,
-							tables: vacuumTables,
-							loggingStreamName,
-							logShippingPolicy,
-						}),
-					);
-				}
 
 				new CloudqueryStepFunction(scope, `CloudqueryStepFunction-${name}`, {
 					name,
